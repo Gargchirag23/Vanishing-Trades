@@ -6,9 +6,13 @@ import { API_ORIGIN, tokenStore } from '../api/http.js';
 let socket = null;
 let socketToken = null;
 
+// An API on serverless hosting cannot keep sockets open; build with VITE_REALTIME=false and
+// the chat falls back to refreshing, instead of retrying a connection that never opens.
+const REALTIME_OFF = import.meta.env.VITE_REALTIME === 'false';
+
 /** The shared socket for the current sign-in, or null (mock build, signed out, or no window). */
 export function getSocket() {
-  if (__VT_MOCK__ || typeof window === 'undefined') return null;
+  if (__VT_MOCK__ || REALTIME_OFF || typeof window === 'undefined') return null;
   const token = tokenStore.get();
   if (!token) return null;
   if (socket && socketToken === token) return socket;

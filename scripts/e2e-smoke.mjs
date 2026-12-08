@@ -41,7 +41,7 @@ async function signInAs(role) {
     await out.click();
     await page.goto(`${WEB}/login`);
   }
-  await page.getByRole('button', { name: `Try as ${role}` }).click();
+  await page.getByRole('button', { name: `Try as ${role.replace('-', ' ')}` }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 async function signOut() {
@@ -59,7 +59,7 @@ try {
       .getByRole('button', { name: 'Skip the loom' })
       .click({ timeout: 4000 })
       .catch(() => {});
-    await page.getByRole('heading', { level: 1, name: /Hear the hands/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /crafts live on/ }).waitFor();
     await page.getByText('Six crafts, slowly losing their colour').waitFor();
     const n = await page.locator('svg[data-variant="fade"]').count();
     if (n !== 6) throw new Error(`expected 6 fading crafts, saw ${n}`);
@@ -95,7 +95,7 @@ try {
 
   await step('reviewer approves it from the queue', async () => {
     await signOut();
-    await signInAs('reviewer');
+    await signInAs('story-reviewer');
     await page.getByRole('link', { name: STORY, exact: true }).click();
     await page.getByRole('heading', { name: 'Original and translation' }).waitFor();
     await page.getByRole('button', { name: 'Approve as it is' }).click();
@@ -224,7 +224,7 @@ try {
     await row.getByLabel('Role for Arjun Patil').selectOption('buyer');
     await row.getByRole('button', { name: 'Save role' }).click();
     await toast('Arjun Patil is now a buyer.');
-    await page.goto(`${WEB}/admin/moderation`);
+    await page.goto(`${WEB}/dashboard/reviewer/reports`);
     await page.getByRole('button', { name: 'Dismiss' }).first().click();
     await toast('Report dismissed.');
     await page.goto(`${WEB}/admin/audit`);
@@ -262,9 +262,9 @@ try {
       .click({ timeout: 3000 })
       .catch(() => {});
     await page.getByRole('button', { name: 'ಕನ್ನಡ' }).first().click();
-    await page.getByRole('heading', { level: 1, name: /ಕೈಗಳು ಮೌನವಾಗುವ ಮುನ್ನ/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /ಕರ್ನಾಟಕದ ಕರಕುಶಲಗಳು ಜೀವಂತ/ }).waitFor();
     await page.reload();
-    await page.getByRole('heading', { level: 1, name: /ಕೈಗಳು ಮೌನವಾಗುವ ಮುನ್ನ/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /ಕರ್ನಾಟಕದ ಕರಕುಶಲಗಳು ಜೀವಂತ/ }).waitFor();
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (lang !== 'kn') throw new Error(`html lang is ${lang}`);
     await page.getByRole('button', { name: 'English' }).first().click();

@@ -62,8 +62,6 @@ export const AUDIO_TYPES = [
 ];
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const AUDIO_MAX_BYTES = 10 * 1024 * 1024;
-export const PAGE_LIMIT_DEFAULT = 12;
-export const PAGE_LIMIT_MAX = 50;
 export const CERT_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const DEMO_PASSWORD = 'demo1234';
 export const demoEmail = (role) => `demo-${role}@vanishingtrades.test`;

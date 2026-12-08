@@ -15,4 +15,3 @@ export * as uploads from './uploads.js';
 export * as demo from './demo.js';
 export * as search from './search.js';
 export { ApiError, mediaUrl, tokenStore } from './http.js';
-export const IS_MOCK = __VT_MOCK__;

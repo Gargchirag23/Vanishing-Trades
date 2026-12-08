@@ -52,7 +52,6 @@ export default function Footer() {
             </ul>
           </div>
           <div className={s.small}>
-            <p>{t('footer.course')}</p>
             <p>{t('footer.fictional')}</p>
             <button
               type="button"

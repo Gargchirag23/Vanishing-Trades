@@ -3,9 +3,12 @@ import PrintedHeadline from '../components/home/PrintedHeadline.jsx';
 
 describe('PrintedHeadline', () => {
   it('keeps the sentence intact for assistive technology (the madder plate is hidden)', () => {
-    render(<PrintedHeadline text="Hear the hands before they go quiet." />);
+    render(<PrintedHeadline text="Karnataka's crafts live on. Hear them, learn them, own them." />);
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Hear the hands before they go quiet.' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: "Karnataka's crafts live on. Hear them, learn them, own them.",
+      }),
     ).toBeInTheDocument();
   });
   it('splits on whitespace only, in every script', () => {

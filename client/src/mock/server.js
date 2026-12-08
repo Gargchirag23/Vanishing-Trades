@@ -65,7 +65,7 @@ const MSG = {
   owner: 'Only the owner can change this.',
   notFound: 'We could not find that.',
   invalid: 'Please check the highlighted fields.',
-  paused: 'This account is paused. Contact the VanishingTrades team.',
+  paused: 'This account is paused. Contact the KalaKathe team.',
 };
 
 function check(schema, body, partial = false) {

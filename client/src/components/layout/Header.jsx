@@ -35,7 +35,7 @@ export default function Header() {
             VT
           </span>
           <span className={s.word}>
-            Vanishing<span className={s.trades}>Trades</span>
+            Kala<span className={s.trades}>Kathe</span>
           </span>
         </NavLink>
         <button

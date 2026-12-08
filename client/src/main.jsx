@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { initI18n } from './i18n/index.js';
+import { wakeApi } from './lib/warmup.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import App from './App.jsx';
@@ -15,6 +16,8 @@ try {
 } catch {
   /* ignore */
 }
+
+wakeApi();
 
 // The remembered language is loaded before the first render, so nothing flashes in English.
 initI18n().then(() => {

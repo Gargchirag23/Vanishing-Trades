@@ -57,12 +57,3 @@ export function FormErrors({ message }) {
     </div>
   );
 }
-
-/** Map an ApiError's field errors onto form state. Returns { fieldErrors, message }. */
-export function apiErrors(err, t) {
-  if (err?.status === 422 && err.errors)
-    return { fieldErrors: err.errors, message: t ? t('form.fixFields') : err.message };
-  if (err?.errors && Object.keys(err.errors).length)
-    return { fieldErrors: err.errors, message: err.message };
-  return { fieldErrors: {}, message: err?.message || 'Something went wrong.' };
-}

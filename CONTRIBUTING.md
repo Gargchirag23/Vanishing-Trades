@@ -1,6 +1,6 @@
 # Contributing
 
-VanishingTrades is built by a team of three to four. These rules keep `main` deployable and the
+KalaKathe is built by a team of three to four. These rules keep `main` deployable and the
 history readable.
 
 ## Branches

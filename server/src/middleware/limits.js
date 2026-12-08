@@ -18,13 +18,3 @@ export const limits = {
   play: make(60 * 1000, 30, 'That story has been played a lot just now. Try again in a minute.'),
   demo: make(60 * 60 * 1000, 10, 'The demo was reset recently. Try again later.'),
 };
-
-/** Exposed for tests: a limiter with a tiny budget that is never skipped. */
-export const strictLimiter = (limit) =>
-  rateLimit({
-    windowMs: 60 * 1000,
-    limit,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    handler: (_req, res) => res.status(429).json({ success: false, message: 'Too many requests.' }),
-  });

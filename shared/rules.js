@@ -46,8 +46,6 @@ export function newId() {
   return ts + PROCESS_RANDOM + counter.toString(16).padStart(6, '0');
 }
 
-export const isId = (v) => typeof v === 'string' && /^[0-9a-f]{24}$/.test(v);
-
 /** Messages for the artisan verification flow (same text from the mock and the server). */
 export const VERIFY_MSG = {
   pending: 'Your request is already waiting for an admin.',

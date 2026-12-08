@@ -1,7 +1,7 @@
 {
   "nav": {
     "skip": "Skip to content",
-    "homeLabel": "VanishingTrades, home",
+    "homeLabel": "KalaKathe, home",
     "main": "Main",
     "menu": "Menu",
     "close": "Close",
@@ -145,8 +145,8 @@
   },
   "home": {
     "kicker": "six crafts, one archive",
-    "headline": "Hear the hands before they go quiet.",
-    "lede": "VanishingTrades keeps the stories of Karnataka's endangered crafts in the makers' own voices, puts buyers in touch with the makers directly, and finds them apprentices.",
+    "headline": "Karnataka's crafts live on. Hear them, learn them, own them.",
+    "lede": "KalaKathe keeps the stories of Karnataka's endangered crafts in the makers' own voices, puts buyers in touch with the makers directly, and finds them apprentices.",
     "ctaListen": "Hear a story",
     "ctaGallery": "Browse the gallery",
     "marginNote": "every story is checked by a person before it goes up",
@@ -352,7 +352,7 @@
   },
   "impact": {
     "title": "Impact, grouped by goal",
-    "lede": "What has happened on VanishingTrades so far, counted straight from the database and grouped under the three Global Goals the project works toward.",
+    "lede": "What has happened on KalaKathe so far, counted straight from the database and grouped under the three Global Goals the project works toward.",
     "note": "small numbers, honestly counted",
     "sampleNote": "Everything counted here is demo data, so these are sample numbers.",
     "why": {
@@ -408,7 +408,7 @@
     "notFound": "No certificate has the code {{code}}.",
     "notFoundHint": "Check for a mixed-up 0 and O, or 1 and I. Codes never use those letters.",
     "print": "Print certificate",
-    "certKicker": "VanishingTrades apprenticeship",
+    "certKicker": "KalaKathe apprenticeship",
     "certTitle": "Certificate of craft",
     "certifies": "This is to say that",
     "completed": "completed {{title}}, {{weeks}} weeks of {{craft}}, at the bench and in good faith.",
@@ -425,7 +425,7 @@
     "noAccount": "New here?",
     "makeOne": "Make an account",
     "demoTitle": "Look around as anyone",
-    "demoLede": "This copy of VanishingTrades runs on demo data. Pick a role to sign in without typing.",
+    "demoLede": "This copy of KalaKathe runs on demo data. Pick a role to sign in without typing.",
     "tryAs": "Try as {{role}}",
     "demoPassword": "Every demo account uses the password {{password}}.",
     "registerTitle": "Make an account",
@@ -446,7 +446,7 @@
     "register": "Make my account",
     "haveAccount": "Already have an account?",
     "registerNote": "the wheel turns faster with more hands",
-    "pausedNotice": "Your account has been paused by the VanishingTrades team, so you have been signed out. Write to the team if you think this is a mistake."
+    "pausedNotice": "Your account has been paused by the KalaKathe team, so you have been signed out. Write to the team if you think this is a mistake."
   },
   "notFound": {
     "title": "This craft has vanished.",
@@ -471,7 +471,6 @@
     "goal8": "Goal 8: decent work for artisans",
     "goal11": "Goal 11.4: safeguarding cultural heritage",
     "goal4": "Goal 4: quality education through apprenticeship",
-    "course": "A college project for Full Stack Development (26CS3AEFSD).",
     "fictional": "The crafts are real and need the help.",
     "lampOn": "Light the lamp (dark mode)",
     "lampOff": "Back to daylight"
@@ -518,7 +517,7 @@
     "reviewerTitle": "Approvals Hub",
     "reviewerLede": "Stories waiting for a person to read them before they go public.",
     "adminTitle": "Admin",
-    "adminLede": "People, reports, the audit log and the impact numbers.",
+    "adminLede": "People, course applications, the audit log and the impact numbers.",
     "reviewQueue": "Open the Approvals Hub",
     "newCount": "{{label}} ({{count}} new)"
   },

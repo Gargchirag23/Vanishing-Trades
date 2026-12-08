@@ -1,11 +1,15 @@
-# VanishingTrades
+# KalaKathe
+
+**Karnataka's crafts live on. Hear them, learn them, own them.**
+
+_(Formerly VanishingTrades. The repository, the live web address and the database keep the old name.)_
 
 A place to keep the endangered crafts of Karnataka alive: artisans record their stories by voice or
 text, an AI step transcribes and translates them, a person reviews every line before it joins the
 public archive, buyers write to artisans directly, and learners apply for apprenticeships that end
 in a certificate anyone can check.
 
-College project for **Full Stack Development (26CS3AEFSD)**, built around three UN Sustainable
+Built around three UN Sustainable
 Development Goals:
 
 | Goal                                                 | In the product                                                               |

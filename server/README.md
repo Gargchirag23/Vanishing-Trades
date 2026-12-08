@@ -1,4 +1,4 @@
-# VanishingTrades API
+# KalaKathe API
 
 Node 20+, Express 4, MongoDB with Mongoose, JWT auth. Implements `docs/API_CONTRACT.md` exactly; the
 parity suite proves it gives the same answers as the browser mock.

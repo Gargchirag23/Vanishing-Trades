@@ -1,4 +1,4 @@
-# Deploying VanishingTrades (free tiers only)
+# Deploying KalaKathe (free tiers only)
 
 Three pieces: **MongoDB Atlas M0** (database), **Render** free web service (API, from
 `render.yaml`), **Vercel** (client). About 30 minutes the first time.
@@ -108,7 +108,7 @@ Since 23 Nov 2026 the whole stack is online, on free tiers:
 | Piece    | Where                                                                                      |
 | -------- | ------------------------------------------------------------------------------------------ |
 | Website  | <https://vanishingtrades.vercel.app> (Vercel)                                              |
-| API      | <https://vanishingtrades-api.onrender.com/api> (Render, from `render.yaml`, branch `main`) |
+| API      | <https://vanishingtrades-api.vercel.app/api> (Vercel serverless function, see below)      |
 | Database | MongoDB Atlas project `VanishingTrades`, free M0 cluster in Mumbai (ap-south-1)            |
 | Code     | <https://github.com/chiragggg23/vanishingtrades>                                           |
 
@@ -126,19 +126,40 @@ MONGODB_URI=<from server/.env.production.local> ADMIN_EMAIL=<email> ADMIN_PASSWO
   node scripts/fresh-start.js --yes
 ```
 
-Render redeploys the API by itself on every push to `main`. The free plan sleeps after 15 minutes
-without traffic, and the first request after that takes about a minute, so open the site shortly
-before presenting.
+**The API moved from Render to Vercel on 8 Dec 2026.** It runs as one serverless function
+(`server/vercel-handler.js`, routed by `server/vercel.json`), so there is no sleeping server and no
+cold start of a minute. Two things a serverless function cannot do, and what the site does instead:
+
+- Live chat (Socket.IO) needs an open connection. The website is built with `VITE_REALTIME=false`, so
+  replies and the unread count update when the page refreshes. For real-time chat, run the API on a
+  host that keeps a process alive (Render, Fly.io, a Hugging Face Space) with `npm start`.
+- Uploads: there is no persistent disk, and Vercel limits a request body to about 4.5 MB. Set the
+  `CLOUDINARY_*` variables to keep images, and keep recordings short. Without Cloudinary, files are
+  written to `/tmp` and disappear.
+
+To publish a new API version (the API project is `vanishingtrades-api` in the same Vercel account):
+
+```bash
+scripts/stage-api-vercel.sh <empty-folder>   # copies server/, shared/ and the handler
+cd <empty-folder>
+npx vercel link --project vanishingtrades-api     # first time only; add the variables below
+npx vercel deploy --prod --yes
+```
+
+The API project needs `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS`
+(`https://vanishingtrades.vercel.app`), `DEMO_MODE=false`, `SEED_DEMO_ACCOUNTS=false`,
+`AI_PROVIDER`, `UPLOADS_DIR=/tmp/uploads` and `PUBLIC_URL`. `render.yaml` is kept for hosting the API
+on Render instead.
 
 The website is deployed as prebuilt files with the Vercel CLI, not from Git. To publish a new version:
 
 ```bash
 cd client
-VITE_USE_MOCK=false VITE_API_URL=https://vanishingtrades-api.onrender.com/api npx vite build
+VITE_USE_MOCK=false VITE_REALTIME=false VITE_API_URL=https://vanishingtrades-api.vercel.app/api npx vite build
 # copy dist/ into an empty folder named "vanishingtrades", add a vercel.json with the "rewrites" and
 # "headers" from client/vercel.json (without buildCommand and outputDirectory), then inside it:
 npx vercel deploy --prod --yes
 ```
 
-The database password and the JWT secret live only in the Render dashboard and in the local,
-git-ignored `server/.env.production.local`.
+The database password and the JWT secret live only in the Vercel project's environment variables and
+in the local, git-ignored `server/.env.production.local`.

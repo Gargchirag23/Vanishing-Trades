@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
-/** Sets document.title as "<title> · VanishingTrades". */
+/** Sets document.title as "<title> · KalaKathe". */
 export function usePageTitle(title) {
   useEffect(() => {
-    if (title) document.title = `${title} · VanishingTrades`;
-    else document.title = 'VanishingTrades';
+    if (title) document.title = `${title} · KalaKathe`;
+    else document.title = 'KalaKathe';
   }, [title]);
 }
