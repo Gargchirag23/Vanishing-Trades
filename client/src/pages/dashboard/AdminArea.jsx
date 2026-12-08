@@ -4,11 +4,12 @@ import { usePageTitle } from '../../hooks/usePageTitle.js';
 import DashShell from '../../components/dash/DashShell.jsx';
 import StampButton from '../../components/ui/StampButton.jsx';
 import UsersTab from './admin/UsersTab.jsx';
+import ApplicationsTab from './admin/ApplicationsTab.jsx';
 import AuditTab from './admin/AuditTab.jsx';
 import ImpactTab from './admin/ImpactTab.jsx';
 
 // Verification and reports are reviewed on the Approvals Hub, by their own reviewers.
-const TABS = ['impact', 'users', 'audit'];
+const TABS = ['impact', 'users', 'applications', 'audit'];
 
 export default function AdminArea() {
   const { tab = 'impact' } = useParams();
@@ -32,6 +33,7 @@ export default function AdminArea() {
     >
       {tab === 'impact' && <ImpactTab />}
       {tab === 'users' && <UsersTab />}
+      {tab === 'applications' && <ApplicationsTab />}
       {tab === 'audit' && <AuditTab />}
     </DashShell>
   );

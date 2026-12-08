@@ -147,6 +147,7 @@ export const adminC = {
     ok(res, await adminS.resolveFlag(req.user, req.params.id, req.body)),
   ),
   audit: h(async (req, res) => ok(res, await adminS.auditLog(req.query))),
+  applications: h(async (req, res) => ok(res, await learning.allApplications(req.query))),
   verifications: h(async (req, res) => ok(res, await adminS.verifications(req.query))),
   decideVerification: h(async (req, res) =>
     ok(res, await adminS.decideVerification(req.user, req.params.artisanId, req.body)),

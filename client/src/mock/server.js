@@ -1,6 +1,7 @@
 // The in-browser mock backend. It implements docs/API_CONTRACT.md and returns
 // { status, body } exactly like the Express server, so the same parity tests run against both.
 import {
+  APPLICATION_STATUSES,
   AUDIO_MAX_BYTES,
   AREA_ROLE,
   AUDIO_TYPES,
@@ -1187,6 +1188,30 @@ on('GET', '/admin/audit', (db, ctx) => {
     desc((a) => a.createdAt),
   );
   return [200, pageOf(list, ctx.query, (a) => V.auditView(a, byId(db.users, a.actorId)))];
+});
+
+on('GET', '/admin/applications', (db, ctx) => {
+  needUser(db, ctx, 'admin');
+  const { q, status } = ctx.query;
+  const list = db.applications.filter((a) => {
+    if (APPLICATION_STATUSES.includes(status) && a.status !== status) return false;
+    if (!q) return true;
+    const p = byId(db.apprenticeships, a.apprenticeshipId);
+    return (
+      matchesAllWords(q, [byId(db.users, a.learnerId)?.name]) || matchesAllWords(q, [p?.title])
+    );
+  });
+  return [
+    200,
+    pageOf(
+      sortWith(
+        list,
+        desc((a) => a.createdAt),
+      ),
+      ctx.query,
+      (a) => appOut(db, a),
+    ),
+  ];
 });
 
 // Uploads & demo ----------------------------------------------------------------------------------

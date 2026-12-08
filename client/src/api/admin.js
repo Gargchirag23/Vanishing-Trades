@@ -6,6 +6,7 @@ export const setActive = (id, active) => patch(`/admin/users/${id}/active`, { ac
 export const flags = (params) => get('/admin/flags', params);
 export const resolveFlag = (id, action) => post(`/admin/flags/${id}/resolve`, { action });
 export const audit = (params) => get('/admin/audit', params);
+export const applications = (params) => get('/admin/applications', params);
 export const report = (body) => post('/flags', body);
 export const verifications = (params) => get('/admin/verifications', params);
 export const decideVerification = (artisanId, body) =>

@@ -766,6 +766,7 @@
       "users": "People",
       "verify": "Verification",
       "moderation": "Reports",
+      "applications": "Applications",
       "audit": "Audit log"
     },
     "usersTitle": "People",
@@ -819,6 +820,14 @@
     "takenDown": "Taken down and written to the audit log.",
     "auditTitle": "Audit log",
     "noAudit": "No admin actions yet.",
+    "applicationsTitle": "Course applications",
+    "searchApplications": "Search by learner or course",
+    "allStatuses": "All statuses",
+    "learner": "Learner",
+    "course": "Course",
+    "runBy": "Run by",
+    "appliedOn": "Applied on",
+    "noApplications": "No applications match that search.",
     "when": "When",
     "who": "Who",
     "what": "What happened"

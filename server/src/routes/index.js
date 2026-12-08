@@ -181,6 +181,7 @@ r.post(
   adminC.resolve,
 );
 r.get('/admin/audit', auth('admin'), adminC.audit);
+r.get('/admin/applications', auth('admin'), adminC.applications);
 r.get('/admin/verifications', auth('verification-reviewer', 'admin'), adminC.verifications);
 r.post(
   '/admin/verifications/:artisanId/decide',

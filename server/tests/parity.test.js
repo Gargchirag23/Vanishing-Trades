@@ -218,6 +218,7 @@ const scenarios = {
       ['GET', '/admin/flags', ['report-reviewer', 'admin']],
       ['POST', `/admin/flags/${F(1)}/resolve`, ['report-reviewer', 'admin']],
       ['GET', '/admin/audit', ['admin']],
+      ['GET', '/admin/applications', ['admin']],
       ['POST', '/uploads/image', ROLES],
     ];
     for (const [method, path, allowed] of LOCKED) {
@@ -642,7 +643,12 @@ const scenarios = {
         );
         expect(res.status, `${role} on ${otherPath}`).toBe(other === role ? 200 : 403);
       }
-      for (const adminOnly of ['/admin/users', '/admin/audit', '/impact/dashboard']) {
+      for (const adminOnly of [
+        '/admin/users',
+        '/admin/audit',
+        '/admin/applications',
+        '/impact/dashboard',
+      ]) {
         const res = await api.call(`${role} on ${adminOnly}`, 'GET', adminOnly, {
           token: await api.login(role),
         });
@@ -1661,6 +1667,45 @@ const scenarios = {
       (await api.call('delete opening', 'DELETE', `/apprenticeships/${pid}`, { token: artisan }))
         .status,
     ).toBe(200);
+  },
+
+  async 'admin sees every application, by status and by search'(api) {
+    const token = await api.login('admin');
+    const list = (name, query) =>
+      api.call(
+        name,
+        'GET',
+        '/admin/applications',
+        { token, query: { limit: '50', ...query } },
+        (b) => b.data.items.map((a) => [a.learner.name, a.apprenticeship?.title, a.status]),
+      );
+    const all = await list('all applications', {});
+    expect(all.status).toBe(200);
+    const items = all.body.data.items;
+    expect(items.length).toBeGreaterThan(1);
+    for (const a of items) {
+      expect(a.learner.name).toBeTruthy();
+      expect(a.apprenticeship.title).toBeTruthy();
+    }
+    const dates = items.map((a) => a.createdAt);
+    expect(dates, 'newest first').toEqual([...dates].sort().reverse());
+
+    const status = items[0].status;
+    const byStatus = await list('applications by status', { status });
+    expect(byStatus.body.data.items.length).toBeGreaterThan(0);
+    expect(byStatus.body.data.items.every((a) => a.status === status)).toBe(true);
+
+    const word = items[0].learner.name.split(' ')[0];
+    const byLearner = await list('applications by learner name', { q: word });
+    expect(byLearner.body.data.items.some((a) => a.learner.name === items[0].learner.name)).toBe(
+      true,
+    );
+    const byCourse = await list('applications by course title', {
+      q: items[0].apprenticeship.title.split(' ')[0],
+    });
+    expect(byCourse.body.data.items.some((a) => a.id === items[0].id)).toBe(true);
+    const none = await list('applications nobody matches', { q: 'zzzzqqq' });
+    expect(none.body.data.items).toEqual([]);
   },
 
   async 'impact totals and dashboard'(api) {

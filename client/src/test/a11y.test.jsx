@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import Layout from '../components/layout/Layout.jsx';
 import Home from '../pages/Home.jsx';
@@ -95,6 +95,20 @@ describe('axe: dashboards', () => {
       ui: inLayout('/admin/:tab', <AdminArea />),
     });
     await screen.findAllByText('demo-artisan@vanishingtrades.test');
+    expect(await axe(container, AXE)).toHaveNoViolations();
+  });
+
+  it('admin applications table lists who applied for which course', async () => {
+    await signInAs('admin');
+    const { container } = await renderApp({
+      route: '/admin/applications',
+      ui: inLayout('/admin/:tab', <AdminArea />),
+    });
+    const table = await screen.findByRole('table', { name: 'Course applications' });
+    expect(within(table).getByRole('columnheader', { name: 'Learner' })).toBeTruthy();
+    expect(within(table).getByRole('columnheader', { name: 'Course' })).toBeTruthy();
+    expect(within(table).getAllByRole('row').length).toBeGreaterThan(1);
+    expect(within(table).getAllByText('Meera Hegde').length).toBeGreaterThan(0);
     expect(await axe(container, AXE)).toHaveNoViolations();
   });
 });

@@ -7,7 +7,8 @@ import {
   ProgressLog,
   User,
 } from '../models/index.js';
-import { ROADMAP_STEPS } from '../../../shared/constants.js';
+import { APPLICATION_STATUSES, ROADMAP_STEPS } from '../../../shared/constants.js';
+import { mongoAllWords, pageParams, paginate } from '../../../shared/search.js';
 import { canMoveApplication, certCode } from '../../../shared/rules.js';
 import { fail, MSG, plain, toId } from '../utils/http.js';
 import {
@@ -136,6 +137,28 @@ export async function applicationsFor(user, id) {
       .lean(),
   );
   return appsOut(list);
+}
+
+/** Admin overview: every application, newest first, with the learner, the course and its artisan. */
+export async function allApplications(query) {
+  const filter = {};
+  if (APPLICATION_STATUSES.includes(query.status)) filter.status = query.status;
+  if (query.q) {
+    const [learners, courses] = await Promise.all([
+      User.find(mongoAllWords(query.q, ['name']), { _id: 1 }).lean(),
+      Apprenticeship.find(mongoAllWords(query.q, ['title']), { _id: 1 }).lean(),
+    ]);
+    filter.$or = [
+      { learnerId: { $in: learners.map((u) => u._id) } },
+      { apprenticeshipId: { $in: courses.map((p) => p._id) } },
+    ];
+  }
+  const { page, limit, skip } = pageParams(query);
+  const [list, total] = await Promise.all([
+    Application.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+    Application.countDocuments(filter),
+  ]);
+  return { items: await appsOut(plain(list)), pagination: paginate(page, limit, total) };
 }
 
 // ---- applications --------------------------------------------------------------------------------

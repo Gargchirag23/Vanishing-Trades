@@ -766,6 +766,7 @@
       "users": "लोग",
       "verify": "सत्यापन",
       "moderation": "शिकायतें",
+      "applications": "आवेदन",
       "audit": "लेखा-जोखा"
     },
     "usersTitle": "लोग",
@@ -819,6 +820,14 @@
     "takenDown": "हटा दिया और लेखा-जोखा में लिख दिया।",
     "auditTitle": "लेखा-जोखा",
     "noAudit": "अभी कोई एडमिन कार्य नहीं।",
+    "applicationsTitle": "कोर्स के आवेदन",
+    "searchApplications": "सीखने वाले या कोर्स के नाम से खोजें",
+    "allStatuses": "सभी स्थितियाँ",
+    "learner": "सीखने वाला",
+    "course": "कोर्स",
+    "runBy": "संचालक",
+    "appliedOn": "आवेदन की तारीख",
+    "noApplications": "इस खोज से कोई आवेदन नहीं मिला।",
     "when": "कब",
     "who": "किसने",
     "what": "क्या हुआ"
