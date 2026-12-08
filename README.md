@@ -15,7 +15,7 @@ Development Goals:
 | **SDG 4**, quality education                         | apprenticeships, a five-step roadmap, progress logs, verifiable certificates |
 
 Roles: artisan, learner, buyer, four area reviewers (story, gallery, verification, report) and one
-admin. Each reviewer can work only in their own area of the Review desk; the admin can work in all
+admin. Each reviewer can work only in their own area of the Approvals Hub; the admin can work in all
 of them and also manages people, the audit log and the impact dashboard. New and edited gallery
 pieces wait for the gallery reviewer before they are public.
 

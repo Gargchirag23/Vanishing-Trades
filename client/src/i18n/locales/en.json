@@ -515,11 +515,11 @@
     "buyerTitle": "Your enquiries",
     "buyerLede": "Letters to and from artisans.",
     "findMore": "Find more pieces",
-    "reviewerTitle": "Review desk",
+    "reviewerTitle": "Approvals Hub",
     "reviewerLede": "Stories waiting for a person to read them before they go public.",
     "adminTitle": "Admin",
     "adminLede": "People, reports, the audit log and the impact numbers.",
-    "reviewQueue": "Open the review desk",
+    "reviewQueue": "Open the Approvals Hub",
     "newCount": "{{label}} ({{count}} new)"
   },
   "myStories": {
@@ -567,7 +567,7 @@
     "saved": "Saved.",
     "submit": "Send for review",
     "resubmit": "Send for review again",
-    "submitted": "Sent to the review desk.",
+    "submitted": "Sent to the Approvals Hub.",
     "delete": "Delete this story",
     "deleted": "Story deleted.",
     "pendingNote": "This story is with a reviewer. You can edit it again if it comes back.",

@@ -1,4 +1,4 @@
-// Stories: draft -> pending -> approved | rejected, the AI step, the review desk and the public
+// Stories: draft -> pending -> approved | rejected, the AI step, the Approvals Hub and the public
 // archive (SDG 11.4).
 import { Artisan, Story } from '../models/index.js';
 import { AREA_ROLE } from '../../../shared/constants.js';

@@ -89,7 +89,7 @@ try {
     const lines = await page.getByLabel(/^Line \d/).count();
     if (lines < 3) throw new Error(`expected transcript lines, saw ${lines}`);
     await page.getByRole('button', { name: 'Send for review' }).click();
-    await toast('Sent to the review desk.');
+    await toast('Sent to the Approvals Hub.');
     return `${lines / 2} transcript lines`;
   });
 

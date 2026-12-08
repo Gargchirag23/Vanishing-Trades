@@ -40,6 +40,6 @@ Types we use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `style`, `perf
 | Person | Area                                                      |
 | ------ | --------------------------------------------------------- |
 | 1      | Client shell, design system, Home and public pages        |
-| 2      | Story pipeline: recorder, player, AI service, review desk |
+| 2      | Story pipeline: recorder, player, AI service, Approvals Hub |
 | 3      | Server: models, auth, validation, parity tests            |
 | 4      | Dashboards, admin area, i18n, deployment                  |

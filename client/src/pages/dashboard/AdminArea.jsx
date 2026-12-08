@@ -7,7 +7,7 @@ import UsersTab from './admin/UsersTab.jsx';
 import AuditTab from './admin/AuditTab.jsx';
 import ImpactTab from './admin/ImpactTab.jsx';
 
-// Verification and reports are reviewed on the Review desk, by their own reviewers.
+// Verification and reports are reviewed on the Approvals Hub, by their own reviewers.
 const TABS = ['impact', 'users', 'audit'];
 
 export default function AdminArea() {

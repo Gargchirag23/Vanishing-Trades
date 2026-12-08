@@ -243,9 +243,9 @@ as they are. Keys ending in `_one` / `_other` are singular and plural forms.
 | `dash.learnerLede` | Applications, the roadmap and your progress log. | ಅರ್ಜಿಗಳು, ಹಂತಗಳು ಮತ್ತು ನಿಮ್ಮ ಪ್ರಗತಿ ದಾಖಲೆ. | आवेदन, कदमों की राह और आपकी प्रगति। |
 | `dash.learnerTitle` | Your apprenticeships | ನಿಮ್ಮ ಶಿಷ್ಯವೃತ್ತಿಗಳು | आपकी शागिर्दी |
 | `dash.newCount` | {{label}} ({{count}} new) | {{label}} ({{count}} ಹೊಸದು) | {{label}} ({{count}} नए) |
-| `dash.reviewQueue` | Open the review desk | ಪರಿಶೀಲನಾ ಮೇಜು ತೆರೆಯಿರಿ | समीक्षा मेज़ खोलें |
+| `dash.reviewQueue` | Open the Approvals Hub | ಅನುಮೋದನಾ ಕೇಂದ್ರ ತೆರೆಯಿರಿ | अनुमोदन केंद्र खोलें |
 | `dash.reviewerLede` | Stories waiting for a person to read them before they go public. | ಸಾರ್ವಜನಿಕವಾಗುವ ಮುನ್ನ ಯಾರಾದರೂ ಓದಬೇಕಾದ ಕಥೆಗಳು. | वे कहानियाँ जिन्हें सार्वजनिक होने से पहले किसी को पढ़ना है। |
-| `dash.reviewerTitle` | Review desk | ಪರಿಶೀಲನಾ ಮೇಜು | समीक्षा मेज़ |
+| `dash.reviewerTitle` | Approvals Hub | ಅನುಮೋದನಾ ಕೇಂದ್ರ | अनुमोदन केंद्र |
 | `dash.sections` | Workbench sections | ಕೆಲಸದ ಮೇಜಿನ ವಿಭಾಗಗಳು | कार्य-मेज़ के हिस्से |
 | `dash.tab.enquiries` | Enquiries | ವಿಚಾರಣೆಗಳು | पूछताछ |
 | `dash.tab.openings` | Apprenticeships | ಶಿಷ್ಯವೃತ್ತಿ | शागिर्दी |
@@ -303,7 +303,7 @@ as they are. Keys ending in `_one` / `_other` are singular and plural forms.
 | `editor.seeInArchive` | See it in the archive | ಸಂಗ್ರಹದಲ್ಲಿ ನೋಡಿ | संग्रह में देखें |
 | `editor.segment` | Line {{n}} | ಸಾಲು {{n}} | पंक्ति {{n}} |
 | `editor.submit` | Send for review | ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ | समीक्षा के लिए भेजें |
-| `editor.submitted` | Sent to the review desk. | ಪರಿಶೀಲನಾ ಮೇಜಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. | समीक्षा मेज़ पर भेज दिया। |
+| `editor.submitted` | Sent to the Approvals Hub. | ಅನುಮೋದನಾ ಕೇಂದ್ರಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ. | अनुमोदन केंद्र पर भेज दिया। |
 | `editor.summary` | Short summary in English | ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಣ್ಣ ಸಾರಾಂಶ | अंग्रेज़ी में छोटा सार |
 | `editor.tags` | Tags | ಟ್ಯಾಗ್‌ಗಳು | टैग |
 | `editor.tagsHint` | Separate with commas, for example: family, lac | ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ, ಉದಾ: family, lac | अल्पविराम से अलग करें, जैसे: family, lac |

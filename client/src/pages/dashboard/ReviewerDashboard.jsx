@@ -60,7 +60,7 @@ function StoryQueue() {
   );
 }
 
-/** One review desk; each reviewer sees only their own area, the admin sees all four. */
+/** One Approvals Hub; each reviewer sees only their own area, the admin sees all four. */
 export default function ReviewerDashboard() {
   const { t } = useTranslation();
   const { user, status } = useAuth();

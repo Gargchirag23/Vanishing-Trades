@@ -40,7 +40,7 @@ const tabNames = () =>
     .getAllByRole('link')
     .map((a) => a.textContent);
 
-describe('review desk', () => {
+describe('Approvals Hub', () => {
   it('sends each reviewer to their own area after sign-in', () => {
     expect(homeFor('story-reviewer')).toBe('/dashboard/reviewer/stories');
     expect(homeFor('gallery-reviewer')).toBe('/dashboard/reviewer/gallery');
