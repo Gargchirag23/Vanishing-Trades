@@ -1,6 +1,6 @@
 # Contributing
 
-KalaKathe is built by a team of three to four. These rules keep `main` deployable and the
+Thread is built by a team of three to four. These rules keep `main` deployable and the
 history readable.
 
 ## Branches

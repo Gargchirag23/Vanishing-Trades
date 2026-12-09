@@ -1,6 +1,6 @@
-# KalaKathe
+# Thread
 
-**Karnataka's crafts live on. Hear them, learn them, own them.**
+**Connecting artisans to the world.**
 
 _(Formerly VanishingTrades. The repository, the live web address and the database keep the old name.)_
 

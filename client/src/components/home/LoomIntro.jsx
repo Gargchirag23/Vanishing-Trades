@@ -69,7 +69,7 @@ export default function LoomIntro({ onDone }) {
         ))}
       </svg>
       <p className={s.title} aria-hidden="true">
-        Kala<em>Kathe</em>
+        T<em>hread</em>
       </p>
       <button type="button" className={s.skip} onClick={onDone}>
         {t('intro.skip')}

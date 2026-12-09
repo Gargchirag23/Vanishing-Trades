@@ -3,11 +3,11 @@ import PrintedHeadline from '../components/home/PrintedHeadline.jsx';
 
 describe('PrintedHeadline', () => {
   it('keeps the sentence intact for assistive technology (the madder plate is hidden)', () => {
-    render(<PrintedHeadline text="Karnataka's crafts live on. Hear them, learn them, own them." />);
+    render(<PrintedHeadline text="Connecting artisans to the world." />);
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: "Karnataka's crafts live on. Hear them, learn them, own them.",
+        name: "Connecting artisans to the world.",
       }),
     ).toBeInTheDocument();
   });

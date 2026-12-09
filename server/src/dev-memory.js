@@ -15,7 +15,7 @@ console.log('In-memory MongoDB seeded:', counts);
 const server = http.createServer(createApp());
 attachRealtime(server);
 server.listen(config.port, () =>
-  console.log(`KalaKathe API (in-memory DB) on http://localhost:${config.port}/api`),
+  console.log(`Thread API (in-memory DB) on http://localhost:${config.port}/api`),
 );
 const stop = async () => {
   server.close();

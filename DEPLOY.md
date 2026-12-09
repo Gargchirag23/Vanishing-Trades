@@ -1,4 +1,4 @@
-# Deploying KalaKathe (free tiers only)
+# Deploying Thread (free tiers only)
 
 Three pieces: **MongoDB Atlas M0** (database), **Render** free web service (API, from
 `render.yaml`), **Vercel** (client). About 30 minutes the first time.

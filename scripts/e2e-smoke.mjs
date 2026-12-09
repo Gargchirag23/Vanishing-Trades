@@ -59,7 +59,7 @@ try {
       .getByRole('button', { name: 'Skip the loom' })
       .click({ timeout: 4000 })
       .catch(() => {});
-    await page.getByRole('heading', { level: 1, name: /crafts live on/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /artisans to the world/ }).waitFor();
     await page.getByText('Six crafts, slowly losing their colour').waitFor();
     const n = await page.locator('svg[data-variant="fade"]').count();
     if (n !== 6) throw new Error(`expected 6 fading crafts, saw ${n}`);
@@ -262,9 +262,9 @@ try {
       .click({ timeout: 3000 })
       .catch(() => {});
     await page.getByRole('button', { name: 'ಕನ್ನಡ' }).first().click();
-    await page.getByRole('heading', { level: 1, name: /ಕರ್ನಾಟಕದ ಕರಕುಶಲಗಳು ಜೀವಂತ/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /ಕಲಾವಿದರನ್ನು ಜಗತ್ತಿಗೆ/ }).waitFor();
     await page.reload();
-    await page.getByRole('heading', { level: 1, name: /ಕರ್ನಾಟಕದ ಕರಕುಶಲಗಳು ಜೀವಂತ/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /ಕಲಾವಿದರನ್ನು ಜಗತ್ತಿಗೆ/ }).waitFor();
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (lang !== 'kn') throw new Error(`html lang is ${lang}`);
     await page.getByRole('button', { name: 'English' }).first().click();

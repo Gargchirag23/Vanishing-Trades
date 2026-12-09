@@ -32,10 +32,10 @@ export default function Header() {
       <div className={`page ${s.bar}`}>
         <NavLink to="/" className={s.brand}>
           <span className={s.mark} aria-hidden="true">
-            VT
+            T
           </span>
           <span className={s.word}>
-            Kala<span className={s.trades}>Kathe</span>
+            T<span className={s.trades}>hread</span>
           </span>
         </NavLink>
         <button
