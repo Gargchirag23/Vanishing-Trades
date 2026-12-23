@@ -260,6 +260,15 @@ export const schemas = {
     status: oneOf(['shortlisted', 'accepted', 'rejected'], { required: true }),
   }),
   roadmap: obj({ done: bool({ required: true }) }),
+  message: obj({ message: str(1, 1000, { required: true }) }),
+  sold: obj({ sold: bool({ required: true }) }),
+  review: obj({ rating: int(1, 5, { required: true }), comment: str(0, 600, { nullable: true }) }),
+  score: obj({
+    technique: int(1, 5, { required: true }),
+    effort: int(1, 5, { required: true }),
+    reliability: int(1, 5, { required: true }),
+    comment: str(0, 600, { nullable: true }),
+  }),
   progress: obj({ note: str(5, 1000, { required: true }), photoUrl: url() }),
   flag: obj({
     targetType: oneOf(FLAG_TARGETS, { required: true }),

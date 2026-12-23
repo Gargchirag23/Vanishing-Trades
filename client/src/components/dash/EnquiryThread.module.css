@@ -27,64 +27,22 @@
   padding: 0 0.8rem;
   border: 2px solid var(--ink);
   background: var(--paper);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
 }
 .thread {
   margin-top: var(--s4);
 }
-.letters {
-  list-style: none;
-  margin: 0 0 var(--s4);
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-}
-.letter {
-  max-width: 40rem;
-  padding: var(--s3) var(--s4);
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-  /* ruled letter paper */
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 1.7rem,
-    rgba(37, 64, 122, 0.1) 1.7rem calc(1.7rem + 1px)
-  );
-}
-.letter[data-mine='true'] {
-  margin-left: auto;
-  border-left: 6px solid var(--indigo);
-}
-.letter p {
-  margin: 0;
-}
-.from {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  font-weight: 700;
-  margin-bottom: 0.3rem !important;
-}
-.reply {
-  max-width: 40rem;
-}
 .statusRow {
   margin-top: var(--s3);
 }
-
 .newBadge {
   display: inline-block;
   padding: 0.1rem 0.55rem;
-  background: var(--madder, #b8402a);
+  background: var(--madder);
   color: #fff;
   font-weight: 700;
   font-size: 0.85rem;
   border-radius: 999px;
-}
-.typing {
-  min-height: 1.4em;
-  margin: var(--s2) 0;
-  font-style: italic;
 }

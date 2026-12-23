@@ -8,6 +8,7 @@ import {
   Craft,
   Enquiry,
   Flag,
+  Review,
   Story,
   User,
 } from '../models/index.js';
@@ -19,6 +20,7 @@ import {
   verifyAuditAction,
   verifyDecision,
 } from '../../../shared/rules.js';
+import { flagLabel } from '../../../shared/reviews.js';
 import { fail, MSG, plain, toId } from '../utils/http.js';
 import {
   PUBLIC_CRAFT,
@@ -68,11 +70,10 @@ export async function impact() {
 export const dashboard = async () => impactDashboard(await world());
 
 // ---- flags ---------------------------------------------------------------------------------------
-const TARGET_MODEL = { story: Story, craft: Craft, artisan: Artisan };
+const TARGET_MODEL = { story: Story, craft: Craft, artisan: Artisan, review: Review };
 async function labelFor(f) {
   const t = await findPlain(TARGET_MODEL[f.targetType], f.targetId);
-  if (!t) return null;
-  return f.targetType === 'story' ? t.title : f.targetType === 'craft' ? t.title?.en : t.name;
+  return t ? flagLabel(f.targetType, t) : null;
 }
 async function flagOut(f, label) {
   return V.flagView(f, {
@@ -82,7 +83,9 @@ async function flagOut(f, label) {
 }
 
 export async function report(user, body) {
-  if (!(await findPlain(TARGET_MODEL[body.targetType], body.targetId))) fail(404, MSG.notFound);
+  const target = await findPlain(TARGET_MODEL[body.targetType], body.targetId);
+  if (!target || (body.targetType === 'review' && target.authorRole === 'artisan'))
+    fail(404, MSG.notFound);
   const doc = await Flag.create({
     ...body,
     targetId: toId(body.targetId),
@@ -112,6 +115,7 @@ export async function resolveFlag(admin, id, { action }) {
   if (action === 'remove') {
     if (f.targetType === 'story') await Story.deleteOne({ _id: toId(f.targetId) });
     if (f.targetType === 'craft') await Craft.deleteOne({ _id: toId(f.targetId) });
+    if (f.targetType === 'review') await Review.deleteOne({ _id: toId(f.targetId) });
     if (f.targetType === 'artisan') {
       const a = await findPlain(Artisan, f.targetId);
       if (a && a.userId !== admin.id)

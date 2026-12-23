@@ -4,22 +4,34 @@ import { Artisan, Craft, Enquiry, User } from '../models/index.js';
 import { pageParams, paginate } from '../../../shared/search.js';
 import { enquirySide, isUnread } from '../../../shared/rules.js';
 import { fail, MSG, plain, toId } from '../utils/http.js';
-import { V, byIds, findPlain, myArtisan } from './common.js';
+import { V, byIds, findPlain, myArtisan, ratingsBy } from './common.js';
+import { REVIEW_MSG, reviewFields } from '../../../shared/reviews.js';
+import { addReview, reviewsBySource } from './reviewService.js';
 import { notifyNewEnquiry, notifyReply } from '../realtime.js';
 
 async function viewMany(list, user = null) {
-  const users = await byIds(
-    User,
-    list.flatMap((e) => [e.buyerId, ...e.replies.map((r) => r.authorId)]),
-  );
   const artisans = await byIds(
     Artisan,
     list.map((e) => e.artisanId),
+  );
+  const users = await byIds(
+    User,
+    list.flatMap((e) => [
+      e.buyerId,
+      artisans[e.artisanId]?.userId,
+      ...e.replies.map((r) => r.authorId),
+    ]),
   );
   const crafts = await byIds(
     Craft,
     list.map((e) => e.craftId),
   );
+  const reviews = await reviewsBySource(list.map((e) => e.id));
+  const buyerRating = await ratingsBy('subjectId', {
+    subjectId: { $in: list.map((e) => toId(e.buyerId)) },
+    kind: 'purchase',
+    authorRole: 'artisan',
+  });
   return list.map((e) => {
     const artisan = artisans[e.artisanId];
     const side = user ? enquirySide(e, user.id, artisan?.userId) : null;
@@ -29,6 +41,8 @@ async function viewMany(list, user = null) {
       craft: e.craftId ? crafts[e.craftId] : null,
       usersById: users,
       unread: isUnread(e, side, user?.id),
+      reviews: reviews(e.id),
+      buyerRating: buyerRating(e.buyerId),
     });
   });
 }
@@ -125,6 +139,37 @@ export async function reply(user, id, { message }) {
   const out = await viewOne(plain(doc), user);
   notifyReply(out, plain(doc));
   return out;
+}
+
+/** The artisan records that the piece was sold and handed over (or undoes a mistake). */
+export async function setSold(user, id, { sold }) {
+  const e = await findPlain(Enquiry, id);
+  if (!e || (await sideOf(user, e)) !== 'artisan') fail(404, MSG.notFound);
+  if (!sold && (await reviewsBySource([e.id]))(e.id).length) fail(409, REVIEW_MSG.soldLocked);
+  const soldAt = sold ? e.soldAt || new Date() : null;
+  const doc = await Enquiry.findByIdAndUpdate(id, { $set: { soldAt } }, { new: true }).lean();
+  return viewOne(plain(doc), user);
+}
+
+/** After a sale: the buyer reviews the artisan (public), the artisan reviews the buyer. */
+export async function review(user, id, body) {
+  const e = await findPlain(Enquiry, id);
+  const side = e && (await sideOf(user, e));
+  if (!side) fail(404, MSG.notFound);
+  if (!e.soldAt) fail(409, REVIEW_MSG.notSold);
+  const artisan = await findPlain(Artisan, e.artisanId);
+  const craft = e.craftId ? await findPlain(Craft, e.craftId) : null;
+  await addReview({
+    kind: 'purchase',
+    sourceId: e.id,
+    authorId: user.id,
+    authorRole: side,
+    artisanId: e.artisanId,
+    subjectId: side === 'buyer' ? artisan.userId : e.buyerId,
+    about: craft?.title || null,
+    ...reviewFields(body),
+  });
+  return viewOne(e, user);
 }
 
 export async function setStatus(user, id, { status }) {

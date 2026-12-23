@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 110" role="img" aria-label="VanishingTrades: Connecting artisans to the world">
+  <g fill="none" stroke="#25407A" stroke-linecap="round" stroke-linejoin="round" transform="translate(6 6) scale(2)">
+    <circle cx="24" cy="24" r="21" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M14 14.5L24 33L34 14.5" stroke-width="5"/>
+    <path d="M24 33c0 4.2 6.5 5.2 9.2.8" stroke-width="2.5"/>
+  </g>
+  <text x="116" y="62" fill="#25407A" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="800" letter-spacing="-1">VanishingTrades</text>
+  <text x="118" y="88" fill="#25407A" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2.2">CONNECTING ARTISANS TO THE WORLD</text>
+</svg>

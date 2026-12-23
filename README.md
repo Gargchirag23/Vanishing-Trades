@@ -1,22 +1,22 @@
-# Thread
+# VanishingTrades
 
 **Connecting artisans to the world.**
 
-_(Formerly VanishingTrades. The repository, the live web address and the database keep the old name.)_
-
 A place to keep the endangered crafts of Karnataka alive: artisans record their stories by voice or
 text, an AI step transcribes and translates them, a person reviews every line before it joins the
-public archive, buyers write to artisans directly, and learners apply for apprenticeships that end
-in a certificate anyone can check.
+public archive, buyers and learners chat with artisans directly, and learners apply for
+apprenticeships that end in a certificate anyone can check.
 
-Built around three UN Sustainable
-Development Goals:
+After a sale or a finished course both sides review each other once: buyers and learners rate the
+artisan in public, artisans rate the buyer and score the learner on technique, effort and
+reliability. There are no payments in the app, so a sale is what the artisan marks as sold.
 
-| Goal                                                 | In the product                                                               |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **SDG 8**, decent work and economic growth (primary) | artisan profiles, priced pieces, direct buyer enquiries                      |
-| **SDG 11.4**, safeguarding cultural heritage         | the reviewed story archive in Kannada, Hindi and English                     |
-| **SDG 4**, quality education                         | apprenticeships, a five-step roadmap, progress logs, verifiable certificates |
+Built around two UN Sustainable Development Goals:
+
+| Goal                                                   | In the product                                           |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| **SDG 11.4**, safeguarding cultural heritage (primary) | the reviewed story archive in Kannada, Hindi and English |
+| **SDG 8**, decent work and economic growth             | artisan profiles, priced pieces, direct buyer enquiries  |
 
 Roles: artisan, learner, buyer, four area reviewers (story, gallery, verification, report) and one
 admin. Each reviewer can work only in their own area of the Approvals Hub; the admin can work in all
@@ -25,14 +25,14 @@ pieces wait for the gallery reviewer before they are public.
 
 Six features that each rest on one computer-science idea (the algorithms live in `shared/`):
 
-| Feature | Idea | Where |
-| --- | --- | --- |
-| Similar pieces on every piece page, with the shared words | TF-IDF + cosine similarity | `shared/similar.js` |
-| Search suggestions that forgive spelling mistakes | trie prefix search + Damerau–Levenshtein edit distance | `shared/suggest.js` |
-| Artisan map with "Near me" | MongoDB 2dsphere index + `$geoNear`, Haversine distance | `shared/geo.js` |
-| Live enquiry chat, "typing…" and unread counts | WebSockets (Socket.IO rooms) | `server/src/realtime.js` |
-| QR code on certificates that opens the check page | QR encoding | `client/src/pages/Verify.jsx` |
-| Craft trail: the shortest route through up to 8 chosen workshops | travelling salesman: nearest neighbour + 2-opt, checked against every order | `shared/trail.js` |
+| Feature                                                          | Idea                                                                        | Where                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------- |
+| Similar pieces on every piece page, with the shared words        | TF-IDF + cosine similarity                                                  | `shared/similar.js`           |
+| Search suggestions that forgive spelling mistakes                | trie prefix search + Damerau–Levenshtein edit distance                      | `shared/suggest.js`           |
+| Artisan map with "Near me"                                       | MongoDB 2dsphere index + `$geoNear`, Haversine distance                     | `shared/geo.js`               |
+| Live chat, "typing…" and unread counts                           | WebSockets (Socket.IO rooms), polling where sockets are not available       | `server/src/realtime.js`      |
+| QR code on certificates that opens the check page                | QR encoding                                                                 | `client/src/pages/Verify.jsx` |
+| Craft trail: the shortest route through up to 8 chosen workshops | travelling salesman: nearest neighbour + 2-opt, checked against every order | `shared/trail.js`             |
 
 ## Quick start
 
@@ -74,8 +74,8 @@ Demo accounts (mock and seeded database): `demo-<role>@vanishingtrades.test` / `
 ## Tests
 
 ```bash
-cd client && npm test       # 57 tests: components, URL filters, player keys, API switch, verification, jest-axe
-cd server && npm test       # 29 tests: contract parity (mock vs server), security, uploads, AI, seed
+cd client && npm test       # 108 tests: components, chat and reviews, URL filters, player keys, jest-axe
+cd server && npm test       # 48 tests: contract parity (mock vs server), live chat, security, uploads, AI, seed
 ```
 
 Results, the mutation check, the end-to-end run, Lighthouse and bundle sizes are in

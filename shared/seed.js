@@ -898,8 +898,9 @@ export function buildSeed(now = new Date()) {
           40,
         ),
       ],
+      soldAt: ago(12),
       createdAt: ago(43),
-      updatedAt: ago(40),
+      updatedAt: ago(12),
     },
     {
       id: E(4),
@@ -1038,6 +1039,41 @@ export function buildSeed(now = new Date()) {
     },
   ];
 
+  const reviews = [
+    {
+      id: oid('ae', 1),
+      kind: 'purchase',
+      sourceId: E(3),
+      authorId: U(19),
+      authorRole: 'buyer',
+      artisanId: A(3),
+      apprenticeshipId: null,
+      subjectId: artisanUser(3),
+      rating: 5,
+      scores: null,
+      comment: 'The initials are so fine you have to look for them. Packed with great care.',
+      about: { en: WORKS[4][1], kn: WORKS[4][2] },
+      createdAt: ago(8),
+      updatedAt: ago(8),
+    },
+    {
+      id: oid('ae', 2),
+      kind: 'course',
+      sourceId: AP(1),
+      authorId: U(1),
+      authorRole: 'artisan',
+      artisanId: A(1),
+      apprenticeshipId: P(1),
+      subjectId: U(2),
+      rating: 4.7,
+      scores: { technique: 4, effort: 5, reliability: 5 },
+      comment: 'Came every day and never hurried the lac. The next step is thinner walls.',
+      about: { en: APPRENTICESHIPS[0][1] },
+      createdAt: ago(29),
+      updatedAt: ago(29),
+    },
+  ];
+
   const flags = [
     {
       id: F(1),
@@ -1084,6 +1120,7 @@ export function buildSeed(now = new Date()) {
     applications,
     progress,
     certificates,
+    reviews,
     flags,
     audit: [],
   };

@@ -137,10 +137,28 @@ try {
     await signInAs('artisan');
     await page.goto(`${WEB}/dashboard/artisan/enquiries`);
     const item = page.locator('li', { hasText: 'Smoke test horses' }).first();
-    await item.getByRole('button', { name: /Open letter/ }).click();
-    await item.getByLabel(/^Your reply/).fill('Yes, six horses in four weeks.');
-    await item.getByRole('button', { name: 'Send reply' }).click();
-    await toast('Reply sent.');
+    await item.getByRole('button', { name: /^Chat with Ananya Rao/ }).click();
+    await item.getByLabel('Message', { exact: true }).fill('Yes, six horses in four weeks.');
+    await item.getByRole('button', { name: 'Send', exact: true }).click();
+    await item.getByRole('log').getByText('Yes, six horses in four weeks.').waitFor();
+    await item.getByRole('button', { name: 'Mark as sold' }).click();
+    await item.getByText(/^Sold on/).waitFor();
+  });
+
+  await step('buyer reviews the sale; it shows on the artisan page', async () => {
+    await signOut();
+    await signInAs('buyer');
+    const item = page.locator('li', { hasText: 'Smoke test horses' }).first();
+    await item.getByRole('button', { name: /^Chat with Kempamma/ }).click();
+    await item.locator('label', { hasText: '4 out of 5' }).click();
+    await item.getByLabel(/^A few words/).fill('Six horses, all with smooth edges.');
+    await item.getByRole('button', { name: 'Send review' }).click();
+    await item.getByText('Your review').waitFor();
+    await page.goto(`${WEB}/artisans/${oid('a2', 1)}`);
+    const reviews = page.getByRole('region', { name: 'Reviews' });
+    await reviews.getByText('Six horses, all with smooth edges.').waitFor();
+    await signOut();
+    await signInAs('artisan');
   });
 
   let code;
@@ -186,6 +204,47 @@ try {
       return code;
     },
   );
+
+  await step('artisan scores the learner; both chat live in two browsers', async () => {
+    const row = page
+      .locator('li', { has: page.getByRole('link', { name: OPENING, exact: true }) })
+      .first();
+    for (const [mark, n] of [
+      ['Technique', 5],
+      ['Effort', 4],
+      ['Reliability', 4],
+    ])
+      await row
+        .getByRole('group', { name: new RegExp(`^${mark}`) })
+        .locator('label', { hasText: `${n} out of 5` })
+        .click();
+    await row.getByRole('button', { name: 'Save score' }).click();
+    await row.getByText('Your score for Meera Hegde').waitFor();
+    await row.getByRole('button', { name: /^Chat with Meera Hegde/ }).click();
+    await row.getByLabel('Message', { exact: true }).fill('Well done. Come back soon.');
+    await row.getByRole('button', { name: 'Send', exact: true }).click();
+
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const learner = await ctx2.newPage();
+    learner.setDefaultTimeout(15000);
+    await learner.goto(`${WEB}/login`);
+    await learner.getByRole('button', { name: 'Try as learner' }).click();
+    await learner.waitForURL(/dashboard\/learner/);
+    const panel = learner.getByRole('region', { name: OPENING });
+    await panel.getByText('Your score from Kempamma').waitFor();
+    await panel.getByRole('button', { name: /^Chat with Kempamma/ }).click();
+    await panel.getByText('Well done. Come back soon.').waitFor();
+    // Already on the artisan's screen: this has to arrive over the socket, without a reload.
+    await panel.getByLabel('Message', { exact: true }).fill('Thank you, I will!');
+    await panel.getByRole('button', { name: 'Send', exact: true }).click();
+    await row.getByRole('log').getByText('Thank you, I will!').waitFor();
+    const wide = await learner.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    if (wide > 0) throw new Error(`learner page scrolls sideways by ${wide}px on a phone`);
+    await ctx2.close();
+    return 'score 4.3, reply arrived live';
+  });
 
   await step('anyone can verify the new certificate', async () => {
     await page.goto(`${WEB}/verify/${code}`);
@@ -242,16 +301,13 @@ try {
 
   await step('admin impact dashboard shows SDG groups, charts and data tables', async () => {
     await page.goto(`${WEB}/admin`);
-    for (const g of [
-      'Decent work and economic growth',
-      'Safeguarding cultural heritage',
-      'Quality education',
-    ])
+    for (const g of ['Decent work and economic growth', 'Safeguarding cultural heritage'])
       await page.getByRole('heading', { name: g }).waitFor();
-    await page.locator('svg.recharts-surface').first().waitFor();
+    // Two goals, each with a monthly chart and a breakdown.
+    await page.locator('svg.recharts-surface').nth(3).waitFor();
     const charts = await page.locator('svg.recharts-surface').count();
     const tables = await page.locator('.visually-hidden > table').count();
-    if (charts < 6 || tables < 6) throw new Error(`charts ${charts}, tables ${tables}`);
+    if (charts < 4 || tables < 4) throw new Error(`charts ${charts}, tables ${tables}`);
     return `${charts} charts, ${tables} hidden data tables`;
   });
 

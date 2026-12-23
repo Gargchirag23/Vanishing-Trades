@@ -4,14 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { applications, apprenticeships } from '../../../api/index.js';
 import { useAsync } from '../../../hooks/useAsync.js';
 import { useForm } from '../../../hooks/useForm.js';
+import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { schemas } from '../../../../../shared/validation.js';
 import { CRAFT_KEYS } from '../../../../../shared/constants.js';
 import { formatDate } from '../../../lib/format.js';
 import { Panel } from '../../../components/dash/DashShell.jsx';
+import ApplicationChat from '../../../components/dash/ApplicationChat.jsx';
+import CourseReviews from '../../../components/reviews/CourseReviews.jsx';
 import { FormErrors, FormField } from '../../../components/ui/Form.jsx';
 import StampButton from '../../../components/ui/StampButton.jsx';
 import { StatusBadge } from '../../../components/ui/Badges.jsx';
+import { RatingLine } from '../../../components/ui/Stars.jsx';
 import { AsyncView, EmptyScene } from '../../../components/ui/Scenes.jsx';
 import s from '../../../components/dash/Dash.module.css';
 
@@ -120,6 +124,7 @@ function OpeningForm({ craftType, onSaved, onCancel }) {
 function Applicants({ opening }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
   const state = useAsync(() => apprenticeships.applications(opening.id), [opening.id]);
   const [busy, setBusy] = useState(null);
   const replace = (a) => state.setData((list) => list.map((x) => (x.id === a.id ? a : x)));
@@ -146,6 +151,7 @@ function Applicants({ opening }) {
                 <p className={s.rowMeta}>
                   {t('openings.appliedOn', { date: formatDate(a.createdAt, i18n.language) })}
                 </p>
+                <RatingLine rating={a.learnerScore} label={t('score.past')} />
                 <p>{a.motivation}</p>
                 {a.status === 'completed' && a.certificateCode && (
                   <p>
@@ -221,6 +227,12 @@ function Applicants({ opening }) {
                   </StampButton>
                 )}
               </div>
+              {user && (
+                <div className={s.wide}>
+                  <ApplicationChat application={a} me={user} onChange={replace} />
+                  <CourseReviews application={a} me={user} onChange={replace} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -9,6 +9,9 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+.after {
+  margin: var(--s4) 0;
+}
 .h3 {
   font-size: 1.25rem;
 }

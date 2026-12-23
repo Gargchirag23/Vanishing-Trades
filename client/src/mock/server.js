@@ -26,9 +26,21 @@ import {
   VERIFY_MSG,
   verifyAuditAction,
   verifyDecision,
+  applicationSide,
+  byLastMessage,
+  canChat,
   enquirySide,
+  isChatUnread,
   isUnread,
 } from '../../../shared/rules.js';
+import {
+  MAX_PUBLIC_REVIEWS,
+  REVIEW_MSG,
+  flagLabel,
+  ratingOf,
+  reviewFields,
+  scoreFields,
+} from '../../../shared/reviews.js';
 import { mockProcess } from '../../../shared/mockAi.js';
 import { similarPieces } from '../../../shared/similar.js';
 import { NEAR_ERROR, geoPoint, mapRows, parseLatLng } from '../../../shared/geo.js';
@@ -65,7 +77,7 @@ const MSG = {
   owner: 'Only the owner can change this.',
   notFound: 'We could not find that.',
   invalid: 'Please check the highlighted fields.',
-  paused: 'This account is paused. Contact the Thread team.',
+  paused: 'This account is paused. Contact the VanishingTrades team.',
 };
 
 function check(schema, body, partial = false) {
@@ -80,7 +92,37 @@ const usersById = (db) => Object.fromEntries(db.users.map((u) => [u.id, u]));
 // Pieces the public may see (stored before gallery review = approved, like the server).
 const isPublicCraft = (c) => !['pending', 'rejected'].includes(c.reviewStatus);
 const publicCrafts = (db) => db.crafts.filter(isPublicCraft);
+// Reviews written about an artisan (by buyers and learners) are the public ones.
+const publicReviews = (db, match) =>
+  db.reviews.filter((r) => r.authorRole !== 'artisan' && match(r));
+const publicReviewsOut = (db, match) =>
+  sortWith(
+    publicReviews(db, match),
+    desc((r) => r.createdAt),
+  )
+    .slice(0, MAX_PUBLIC_REVIEWS)
+    .map((r) => V.reviewView(r, byId(db.users, r.authorId)));
+/** What artisans said about a buyer (after sales) or a learner (after courses), averaged. */
+const ratingBySellers = (db, userId, kind) =>
+  ratingOf(
+    db.reviews.filter(
+      (r) => r.subjectId === userId && r.kind === kind && r.authorRole === 'artisan',
+    ),
+  );
+const reviewsOf = (db, sourceId) => db.reviews.filter((r) => r.sourceId === sourceId);
+function addReview(db, review, twice = REVIEW_MSG.twice) {
+  if (reviewsOf(db, review.sourceId).some((r) => r.authorRole === review.authorRole))
+    fail(409, twice);
+  db.reviews.push({
+    id: newId(),
+    apprenticeshipId: null,
+    ...review,
+    createdAt: now(),
+    updatedAt: now(),
+  });
+}
 const counts = (db, a) => ({
+  rating: ratingOf(publicReviews(db, (r) => r.artisanId === a.id)),
   worksCount: publicCrafts(db).filter((c) => c.artisanId === a.id).length,
   storiesCount: db.stories.filter((s) => s.artisanId === a.id && s.status === 'approved').length,
 });
@@ -98,6 +140,8 @@ const enquiryOut = (db, e, user = null) => {
     craft: e.craftId ? byId(db.crafts, e.craftId) : null,
     usersById: usersById(db),
     unread: isUnread(e, side, user?.id),
+    reviews: reviewsOf(db, e.id),
+    buyerRating: ratingBySellers(db, e.buyerId, 'purchase'),
   });
 };
 const apprOut = (db, p) =>
@@ -106,18 +150,29 @@ const apprOut = (db, p) =>
     byId(db.artisans, p.artisanId),
     db.applications.filter((a) => a.apprenticeshipId === p.id).length,
   );
-const appOut = (db, a) => {
+const appOut = (db, a, user = null) => {
   const p = byId(db.apprenticeships, a.apprenticeshipId);
+  const artisan = p ? byId(db.artisans, p.artisanId) : null;
   return V.applicationView(a, {
     apprenticeship: p,
-    artisan: p ? byId(db.artisans, p.artisanId) : null,
+    artisan,
     learner: byId(db.users, a.learnerId),
+    usersById: usersById(db),
+    unread: user && isChatUnread(a, applicationSide(a, user.id, artisan?.userId), user.id),
+    reviews: reviewsOf(db, a.id),
+    learnerScore: ratingBySellers(db, a.learnerId, 'course'),
   });
 };
+const TARGET_LIST = {
+  story: 'stories',
+  craft: 'crafts',
+  artisan: 'artisans',
+  review: 'reviews',
+};
+const flagTarget = (db, type, id) => byId(db[TARGET_LIST[type]], id);
 const targetLabel = (db, f) => {
-  if (f.targetType === 'story') return byId(db.stories, f.targetId)?.title ?? null;
-  if (f.targetType === 'craft') return byId(db.crafts, f.targetId)?.title?.en ?? null;
-  return byId(db.artisans, f.targetId)?.name ?? null;
+  const target = flagTarget(db, f.targetType, f.targetId);
+  return target ? flagLabel(f.targetType, target) : null;
 };
 const flagOut = (db, f) =>
   V.flagView(f, { reporter: byId(db.users, f.reporterId), targetLabel: targetLabel(db, f) });
@@ -380,6 +435,7 @@ on('GET', '/artisans/:id', (db, { params }) => {
         db.apprenticeships.filter((p) => p.artisanId === a.id && p.status === 'open'),
         asc((p) => p.deadline),
       ).map((p) => apprOut(db, p)),
+      reviews: publicReviewsOut(db, (r) => r.artisanId === a.id),
     },
   ];
 });
@@ -571,6 +627,7 @@ on('POST', '/enquiries', (db, ctx) => {
     message: v.message,
     status: 'open',
     replies: [],
+    soldAt: null,
     readAt: { buyer: now(), artisan: null },
     createdAt: now(),
     updatedAt: now(),
@@ -627,6 +684,36 @@ on('PATCH', '/enquiries/:id/status', (db, ctx) => {
   e.status = v.status;
   e.updatedAt = now();
   return [200, enquiryOut(db, e, user)];
+});
+on('PATCH', '/enquiries/:id/sold', (db, ctx) => {
+  const user = needUser(db, ctx, 'artisan');
+  const v = check(schemas.sold, ctx.body);
+  const e = byId(db.enquiries, ctx.params.id);
+  if (!e || byId(db.artisans, e.artisanId)?.userId !== user.id) fail(404, MSG.notFound);
+  if (!v.sold && reviewsOf(db, e.id).length) fail(409, REVIEW_MSG.soldLocked);
+  e.soldAt = v.sold ? e.soldAt || now() : null;
+  e.updatedAt = now();
+  return [200, enquiryOut(db, e, user)];
+});
+on('POST', '/enquiries/:id/review', (db, ctx) => {
+  const user = needUser(db, ctx, 'buyer', 'artisan');
+  const v = check(schemas.review, ctx.body);
+  const e = byId(db.enquiries, ctx.params.id);
+  const artisan = e && byId(db.artisans, e.artisanId);
+  const side = e && enquirySide(e, user.id, artisan?.userId);
+  if (!side) fail(404, MSG.notFound);
+  if (!e.soldAt) fail(409, REVIEW_MSG.notSold);
+  addReview(db, {
+    kind: 'purchase',
+    sourceId: e.id,
+    authorId: user.id,
+    authorRole: side,
+    artisanId: e.artisanId,
+    subjectId: side === 'buyer' ? artisan.userId : e.buyerId,
+    about: (e.craftId && byId(db.crafts, e.craftId)?.title) || null,
+    ...reviewFields(v),
+  });
+  return [201, enquiryOut(db, e, user)];
 });
 
 // Stories -----------------------------------------------------------------------------------------
@@ -889,10 +976,18 @@ on('POST', '/apprenticeships', (db, ctx) => {
   db.apprenticeships.push(p);
   return [201, apprOut(db, p)];
 });
-on('GET', '/apprenticeships/:id', (db, { params }) => [
-  200,
-  apprOut(db, byId(db.apprenticeships, params.id) || fail(404, MSG.notFound)),
-]);
+on('GET', '/apprenticeships/:id', (db, { params }) => {
+  const p = byId(db.apprenticeships, params.id) || fail(404, MSG.notFound);
+  const ofCourse = (r) => r.apprenticeshipId === p.id;
+  return [
+    200,
+    {
+      ...apprOut(db, p),
+      rating: ratingOf(publicReviews(db, ofCourse)),
+      reviews: publicReviewsOut(db, ofCourse),
+    },
+  ];
+});
 on('PUT', '/apprenticeships/:id', (db, ctx) => {
   const user = needUser(db, ctx, 'artisan');
   const v = check(schemas.apprenticeshipUpdate, ctx.body, true);
@@ -922,7 +1017,7 @@ on('GET', '/apprenticeships/:id/applications', (db, ctx) => {
     sortWith(
       db.applications.filter((a) => a.apprenticeshipId === p.id),
       asc((a) => a.createdAt),
-    ).map((a) => appOut(db, a)),
+    ).map((a) => appOut(db, a, user)),
   ];
 });
 
@@ -943,11 +1038,13 @@ on('POST', '/applications', (db, ctx) => {
     status: 'applied',
     roadmap: ROADMAP_STEPS.map((s) => ({ ...s, done: false, doneAt: null })),
     certificateCode: null,
+    messages: [],
+    readAt: { learner: null, artisan: null },
     createdAt: now(),
     updatedAt: now(),
   };
   db.applications.push(a);
-  return [201, appOut(db, a)];
+  return [201, appOut(db, a, user)];
 });
 on('GET', '/applications/mine', (db, ctx) => {
   const user = needUser(db, ctx, 'learner');
@@ -956,8 +1053,15 @@ on('GET', '/applications/mine', (db, ctx) => {
     sortWith(
       db.applications.filter((a) => a.learnerId === user.id),
       desc((a) => a.createdAt),
-    ).map((a) => appOut(db, a)),
+    ).map((a) => appOut(db, a, user)),
   ];
+});
+on('GET', '/applications/inbox', (db, ctx) => {
+  const user = needUser(db, ctx, 'artisan');
+  const me = myArtisan(db, user);
+  const mine = db.apprenticeships.filter((p) => p.artisanId === me?.id).map((p) => p.id);
+  const list = db.applications.filter((a) => mine.includes(a.apprenticeshipId));
+  return [200, list.sort(byLastMessage).map((a) => appOut(db, a, user))];
 });
 const ownerApplication = (db, user, id) => {
   const a = byId(db.applications, id);
@@ -973,7 +1077,7 @@ on('PATCH', '/applications/:id/status', (db, ctx) => {
     fail(409, `An application that is ${a.status} cannot become ${v.status}.`);
   a.status = v.status;
   a.updatedAt = now();
-  return [200, appOut(db, a)];
+  return [200, appOut(db, a, user)];
 });
 on('POST', '/applications/:id/complete', (db, ctx) => {
   const user = needUser(db, ctx, 'artisan');
@@ -995,13 +1099,89 @@ on('POST', '/applications/:id/complete', (db, ctx) => {
   };
   db.certificates.push(cert);
   Object.assign(a, { status: 'completed', certificateCode: code, updatedAt: now() });
-  return [200, { application: appOut(db, a), certificate: V.certificateView(cert) }];
+  return [200, { application: appOut(db, a, user), certificate: V.certificateView(cert) }];
 });
 const learnerApplication = (db, user, id) => {
   const a = byId(db.applications, id);
   if (!a || a.learnerId !== user.id) fail(404, MSG.notFound);
   return a;
 };
+
+// Chat between the learner and the artisan of one application.
+function chatApplication(db, ctx) {
+  const user = needUser(db, ctx, 'learner', 'artisan');
+  const find = () =>
+    user.role === 'artisan'
+      ? { a: ownerApplication(db, user, ctx.params.id).a, side: 'artisan' }
+      : { a: learnerApplication(db, user, ctx.params.id), side: 'learner' };
+  return { user, find };
+}
+const chatOut = (db, a, side, user) =>
+  V.chatView(a, {
+    usersById: usersById(db),
+    canWrite: canChat(a),
+    unread: isChatUnread(a, side, user.id),
+  });
+on('GET', '/applications/:id/messages', (db, ctx) => {
+  const { user, find } = chatApplication(db, ctx);
+  const { a, side } = find();
+  return [200, chatOut(db, a, side, user)];
+});
+on('POST', '/applications/:id/messages', (db, ctx) => {
+  const { user, find } = chatApplication(db, ctx);
+  const v = check(schemas.message, ctx.body);
+  const { a, side } = find();
+  if (!canChat(a)) fail(409, REVIEW_MSG.chatClosed);
+  const at = now();
+  a.messages = [
+    ...(a.messages || []),
+    { id: newId(), authorId: user.id, message: v.message, createdAt: at },
+  ];
+  a.readAt = { ...(a.readAt || {}), [side]: at };
+  return [201, chatOut(db, a, side, user)];
+});
+on('POST', '/applications/:id/messages/read', (db, ctx) => {
+  const { user, find } = chatApplication(db, ctx);
+  const { a, side } = find();
+  a.readAt = { ...(a.readAt || {}), [side]: now() };
+  return [200, chatOut(db, a, side, user)];
+});
+
+// After the course: the learner reviews it, the artisan scores the learner.
+function reviewCourse(db, user, a, authorRole, fields, twice) {
+  const p = byId(db.apprenticeships, a.apprenticeshipId) || fail(404, MSG.notFound);
+  const artisan = byId(db.artisans, p.artisanId) || fail(404, MSG.notFound);
+  addReview(
+    db,
+    {
+      kind: 'course',
+      sourceId: a.id,
+      authorId: user.id,
+      authorRole,
+      artisanId: p.artisanId,
+      apprenticeshipId: p.id,
+      subjectId: authorRole === 'artisan' ? a.learnerId : artisan.userId,
+      about: { en: p.title },
+      ...fields,
+    },
+    twice,
+  );
+  return [201, appOut(db, a, user)];
+}
+on('POST', '/applications/:id/review', (db, ctx) => {
+  const user = needUser(db, ctx, 'learner');
+  const v = check(schemas.review, ctx.body);
+  const a = learnerApplication(db, user, ctx.params.id);
+  if (a.status !== 'completed') fail(409, REVIEW_MSG.notCompleted);
+  return reviewCourse(db, user, a, 'learner', reviewFields(v));
+});
+on('POST', '/applications/:id/score', (db, ctx) => {
+  const user = needUser(db, ctx, 'artisan');
+  const v = check(schemas.score, ctx.body);
+  const { a } = ownerApplication(db, user, ctx.params.id);
+  if (a.status !== 'completed') fail(409, REVIEW_MSG.notScorable);
+  return reviewCourse(db, user, a, 'artisan', scoreFields(v), REVIEW_MSG.scoredTwice);
+});
 on('PATCH', '/applications/:id/roadmap/:stepId', (db, ctx) => {
   const user = needUser(db, ctx, 'learner');
   const v = check(schemas.roadmap, ctx.body);
@@ -1011,7 +1191,7 @@ on('PATCH', '/applications/:id/roadmap/:stepId', (db, ctx) => {
   step.done = v.done;
   step.doneAt = v.done ? now() : null;
   a.updatedAt = now();
-  return [200, appOut(db, a)];
+  return [200, appOut(db, a, user)];
 });
 on('GET', '/applications/:id/progress', (db, ctx) => {
   const user = needUser(db, ctx, 'learner', 'artisan');
@@ -1065,8 +1245,9 @@ on('GET', '/impact/dashboard', (db, ctx) => {
 on('POST', '/flags', (db, ctx) => {
   const user = needUser(db, ctx);
   const v = check(schemas.flag, ctx.body);
-  const list = { story: db.stories, craft: db.crafts, artisan: db.artisans }[v.targetType];
-  if (!byId(list, v.targetId)) fail(404, MSG.notFound);
+  const target = flagTarget(db, v.targetType, v.targetId);
+  if (!target || (v.targetType === 'review' && target.authorRole === 'artisan'))
+    fail(404, MSG.notFound);
   const f = {
     id: newId(),
     ...v,
@@ -1134,6 +1315,7 @@ on('POST', '/admin/flags/:id/resolve', (db, ctx) => {
   if (v.action === 'remove') {
     if (f.targetType === 'story') db.stories = db.stories.filter((s) => s.id !== f.targetId);
     if (f.targetType === 'craft') db.crafts = db.crafts.filter((c) => c.id !== f.targetId);
+    if (f.targetType === 'review') db.reviews = db.reviews.filter((r) => r.id !== f.targetId);
     if (f.targetType === 'artisan') {
       const a = byId(db.artisans, f.targetId);
       const u = a && byId(db.users, a.userId);

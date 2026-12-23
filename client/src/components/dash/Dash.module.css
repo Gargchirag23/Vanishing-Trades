@@ -114,6 +114,14 @@
   gap: var(--s2);
   align-items: center;
 }
+/* the last part of a row, on a line of its own */
+.wide {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.chat {
+  margin-top: var(--s3);
+}
 .formGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

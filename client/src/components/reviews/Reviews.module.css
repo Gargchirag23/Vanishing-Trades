@@ -1,0 +1,88 @@
+.section {
+  margin-top: var(--s7);
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--s4);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: var(--s4);
+  background: var(--paper-light);
+  border: 2px solid var(--ink);
+}
+.card {
+  max-width: 36rem;
+  padding: var(--s3) var(--s4);
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink);
+}
+.list .card {
+  padding: 0;
+  border: 0;
+}
+.card p {
+  margin: 0;
+}
+.cardTitle {
+  font-weight: 700;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+}
+.card .words {
+  margin-top: var(--s2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.about {
+  margin: var(--s2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.scores {
+  margin: var(--s2) 0 0;
+}
+.scores div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  max-width: 22rem;
+}
+.scores dd {
+  margin: 0;
+}
+.form {
+  max-width: 44rem;
+  padding: var(--s4);
+  background: var(--paper);
+  border: 2px dashed var(--ink);
+}
+.formTitle {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.note {
+  margin: 0 0 var(--s3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+}
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}

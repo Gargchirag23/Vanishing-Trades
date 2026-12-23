@@ -16,6 +16,7 @@ import {
   Enquiry,
   Flag,
   ProgressLog,
+  Review,
   Story,
   User,
 } from '../models/index.js';
@@ -36,6 +37,8 @@ const REF_FIELDS = [
   'authorId',
   'actorId',
   'verifyDecidedBy',
+  'sourceId',
+  'subjectId',
 ];
 const DATE_FIELDS = [
   'createdAt',
@@ -45,6 +48,7 @@ const DATE_FIELDS = [
   'deadline',
   'doneAt',
   'issuedAt',
+  'soldAt',
   'resolvedAt',
   'processedAt',
   'verifySubmittedAt',
@@ -139,6 +143,7 @@ export async function seedWorld({
   await Application.collection.insertMany(w.applications.map((r) => toDoc(r)));
   await ProgressLog.collection.insertMany(w.progress.map((r) => toDoc(r)));
   await Certificate.collection.insertMany(w.certificates.map((r) => toDoc(r)));
+  await Review.collection.insertMany(w.reviews.map((r) => toDoc(r)));
   await Flag.collection.insertMany(w.flags.map((r) => toDoc(r)));
   await AuditLog.deleteMany({});
   return {
@@ -150,6 +155,7 @@ export async function seedWorld({
     apprenticeships: w.apprenticeships.length,
     applications: w.applications.length,
     certificates: w.certificates.length,
+    reviews: w.reviews.length,
     flags: w.flags.length,
     demoAccounts,
   };

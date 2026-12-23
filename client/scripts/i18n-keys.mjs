@@ -8,14 +8,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
 
 // Keys built at runtime from a known set of values (t(`craft.${key}`) and so on).
-import { CRAFT_KEYS, ROLES, LANGS, ROADMAP_STEPS } from '../../shared/constants.js';
+import { CRAFT_KEYS, FLAG_TARGETS, LANGS, ROADMAP_STEPS, ROLES } from '../../shared/constants.js';
+import { SCORE_FIELDS } from '../../shared/reviews.js';
 const DYNAMIC = [
   ...CRAFT_KEYS.map((k) => `craft.${k}`),
   ...ROLES.map((r) => `role.${r}`),
   ...LANGS.map((l) => `lang.name.${l}`),
   ...ROADMAP_STEPS.map((s) => `roadmap.${s.key}`),
   ...ROADMAP_STEPS.map((s) => `roadmapHint.${s.key}`),
-  ...[4, 8, 11].flatMap((g) => [`sdg.g${g}.name`, `sdg.g${g}.short`]),
+  ...[8, 11].flatMap((g) => [`sdg.g${g}.name`, `sdg.g${g}.short`]),
   ...[
     'draft',
     'pending',
@@ -39,7 +40,7 @@ const DYNAMIC = [
   ...['record', 'keep', 'pass'].flatMap((p) =>
     ['title', 'body', 'goal', 'link'].map((f) => `home.panel.${p}.${f}`),
   ),
-  ...['sdg8', 'sdg11', 'sdg4'].flatMap((g) => [`impact.why.${g}`, `impact.chart.${g}`]),
+  ...['sdg8', 'sdg11'].flatMap((g) => [`impact.why.${g}`, `impact.chart.${g}`]),
   ...[
     'artisans',
     'works',
@@ -49,21 +50,15 @@ const DYNAMIC = [
     'languages',
     'minutesRecorded',
     'plays',
-    'openings',
-    'applications',
-    'learnersInTraining',
-    'certificates',
   ].map((f) => `impact.f.${f}`),
-  ...['enquiries', 'works', 'submitted', 'approved', 'applications', 'certificates'].map(
-    (f) => `impact.series.${f}`,
-  ),
-  ...['worksByCraft', 'storiesByLanguage', 'applicationsByStatus'].map(
-    (f) => `impact.breakdown.${f}`,
-  ),
+  ...['enquiries', 'works', 'submitted', 'approved'].map((f) => `impact.series.${f}`),
+  ...['worksByCraft', 'storiesByLanguage'].map((f) => `impact.breakdown.${f}`),
   ...['stories', 'works', 'enquiries', 'openings', 'profile'].map((k) => `dash.tab.${k}`),
   ...['impact', 'users', 'moderation', 'audit'].map((k) => `admin.tab.${k}`),
   ...['open', 'resolved', 'all'].map((k) => `admin.flagStatus.${k}`),
-  ...['story', 'craft', 'artisan'].map((k) => `admin.target.${k}`),
+  ...FLAG_TARGETS.map((k) => `admin.target.${k}`),
+  ...SCORE_FIELDS.map((k) => `score.${k}`),
+  ...['course', 'bought', 'aboutBuyer', 'aboutArtisan'].map((k) => `feedback.${k}`),
   ...['dismissed', 'removed'].map((k) => `admin.resolution.${k}`),
   ...['applied', 'shortlisted', 'rejected'].map((k) => `learner.status.${k}`),
   ...['artisan', 'learner', 'buyer'].flatMap((r) => [`auth.roleTitle.${r}`, `auth.roleHint.${r}`]),

@@ -5,14 +5,17 @@ import { applications, mediaUrl } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useForm } from '../../hooks/useForm.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { schemas } from '../../../../shared/validation.js';
 import { formatDate } from '../../lib/format.js';
+import { useQuietRefresh } from '../../lib/realtime.js';
 import DashShell, { Panel } from '../../components/dash/DashShell.jsx';
+import ApplicationChat from '../../components/dash/ApplicationChat.jsx';
 import ImageUpload from '../../components/dash/ImageUpload.jsx';
+import CourseReviews from '../../components/reviews/CourseReviews.jsx';
 import { FormErrors, FormField } from '../../components/ui/Form.jsx';
 import StampButton from '../../components/ui/StampButton.jsx';
-import SdgStamp from '../../components/ui/SdgStamp.jsx';
 import { StatusBadge } from '../../components/ui/Badges.jsx';
 import { AsyncView, EmptyScene } from '../../components/ui/Scenes.jsx';
 import s from '../../components/dash/Dash.module.css';
@@ -129,14 +132,17 @@ function Progress({ app }) {
 export default function LearnerDashboard() {
   const { t, i18n } = useTranslation();
   usePageTitle(t('dash.learnerTitle'));
+  const { user } = useAuth();
   const state = useAsync(() => applications.mine(), []);
   const replace = (a) => state.setData((list) => list.map((x) => (x.id === a.id ? a : x)));
+  useQuietRefresh('application:new', () => {
+    applications
+      .mine()
+      .then(state.setData)
+      .catch(() => {});
+  });
   return (
-    <DashShell
-      title={t('dash.learnerTitle')}
-      lede={t('dash.learnerLede')}
-      aside={<SdgStamp goal={4} size={78} rotate={-6} caption={false} />}
-    >
+    <DashShell title={t('dash.learnerTitle')} lede={t('dash.learnerLede')}>
       <AsyncView
         state={state}
         empty={
@@ -161,7 +167,6 @@ export default function LearnerDashboard() {
               </p>
               {app.status === 'completed' && app.certificateCode && (
                 <div className={L.badge}>
-                  <SdgStamp goal={4} size={84} rotate={-10} caption={false} />
                   <div>
                     <p className={L.badgeTitle}>{t('learner.completed')}</p>
                     <Link to={`/verify/${app.certificateCode}`}>
@@ -174,6 +179,12 @@ export default function LearnerDashboard() {
                 <p>{t(`learner.status.${app.status}`)}</p>
               )}
               {app.status === 'rejected' && <p>{t('learner.status.rejected')}</p>}
+              {user && (
+                <div className={L.after}>
+                  <ApplicationChat application={app} me={user} onChange={replace} />
+                  <CourseReviews application={app} me={user} onChange={replace} />
+                </div>
+              )}
               {['accepted', 'completed'].includes(app.status) && (
                 <div className={L.split}>
                   <Roadmap app={app} onChange={replace} />

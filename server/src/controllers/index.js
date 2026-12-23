@@ -68,6 +68,12 @@ export const enquiriesC = {
     ok(res, await enquiriesS.setStatus(req.user, req.params.id, req.body)),
   ),
   read: h(async (req, res) => ok(res, await enquiriesS.markRead(req.user, req.params.id))),
+  setSold: h(async (req, res) =>
+    ok(res, await enquiriesS.setSold(req.user, req.params.id, req.body)),
+  ),
+  review: h(async (req, res) =>
+    ok(res, await enquiriesS.review(req.user, req.params.id, req.body), 201),
+  ),
 };
 
 export const storiesC = {
@@ -116,6 +122,18 @@ export const apprenticeshipsC = {
 export const applicationsC = {
   apply: h(async (req, res) => ok(res, await learning.apply(req.user, req.body), 201)),
   mine: h(async (req, res) => ok(res, await learning.mineAsLearner(req.user))),
+  inbox: h(async (req, res) => ok(res, await learning.artisanInbox(req.user))),
+  messages: h(async (req, res) => ok(res, await learning.messages(req.user, req.params.id))),
+  send: h(async (req, res) =>
+    ok(res, await learning.sendMessage(req.user, req.params.id, req.body), 201),
+  ),
+  read: h(async (req, res) => ok(res, await learning.markMessagesRead(req.user, req.params.id))),
+  review: h(async (req, res) =>
+    ok(res, await learning.review(req.user, req.params.id, req.body), 201),
+  ),
+  score: h(async (req, res) =>
+    ok(res, await learning.score(req.user, req.params.id, req.body), 201),
+  ),
   setStatus: h(async (req, res) =>
     ok(res, await learning.setStatus(req.user, req.params.id, req.body)),
   ),

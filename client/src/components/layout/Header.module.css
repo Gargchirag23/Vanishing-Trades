@@ -29,39 +29,6 @@
   text-decoration: none;
   min-height: 44px;
 }
-.mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--madder);
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1rem;
-  transform: rotate(-8deg);
-  box-shadow:
-    inset 0 0 0 3px var(--madder),
-    inset 0 0 0 5px var(--paper);
-}
-.word {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variation-settings:
-    'SOFT' 100,
-    'WONK' 1;
-}
-.trades {
-  font-style: italic;
-  font-weight: 500;
-  color: var(--madder);
-}
-:global([data-theme='lamp']) .trades {
-  color: var(--turmeric);
-}
 .menuBtn {
   margin-left: auto;
   display: inline-flex;
@@ -178,7 +145,14 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: var(--s3);
+  }
+  .brand {
+    flex: none;
+  }
   .menuBtn {
     display: none;
   }
@@ -192,13 +166,13 @@
   }
   .links {
     flex-direction: row;
-    margin: 0 auto 0 var(--s5);
-    gap: var(--s1);
+    margin: 0 auto 0 var(--s3);
+    gap: 0;
   }
   .links a {
     border: 0;
-    padding: 0 0.6rem;
-    font-size: 1.04rem;
+    padding: 0 0.5rem;
+    font-size: 1rem;
     position: relative;
   }
   .links a.active::after {
@@ -231,7 +205,7 @@
 .join {
   white-space: nowrap;
 }
-@media (min-width: 1200px) and (max-width: 1399px) {
+@media (min-width: 1280px) and (max-width: 1399px) {
   .name {
     display: none;
   }
@@ -240,14 +214,6 @@
   .bar {
     gap: var(--s2);
     min-height: 64px;
-  }
-  .word {
-    font-size: 1.18rem;
-  }
-  .mark {
-    width: 34px;
-    height: 34px;
-    font-size: 0.85rem;
   }
   .menuBtn {
     padding: 0 0.7rem;

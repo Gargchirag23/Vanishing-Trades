@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import Logo from '../brand/Logo.jsx';
 import s from './LoomIntro.module.css';
 
 const KEY = 'vt-intro-seen';
@@ -68,9 +69,9 @@ export default function LoomIntro({ onDone }) {
           />
         ))}
       </svg>
-      <p className={s.title} aria-hidden="true">
-        T<em>hread</em>
-      </p>
+      <div className={s.title} aria-hidden="true">
+        <Logo tagline={t('brand.tagline')} />
+      </div>
       <button type="button" className={s.skip} onClick={onDone}>
         {t('intro.skip')}
       </button>

@@ -1,0 +1,77 @@
+.stars {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.stars svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: inline-flex;
+  overflow: hidden;
+}
+.stars .fill svg {
+  fill: var(--turmeric);
+}
+.line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+}
+.input {
+  min-width: 0;
+  margin: 0 0 var(--s2);
+  padding: 0;
+  border: 0;
+}
+.input legend {
+  padding: 0;
+  font-weight: 700;
+}
+.req {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.pickRow {
+  position: relative;
+  display: flex;
+}
+.pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.pick svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.pick[data-on='true'] svg {
+  fill: var(--turmeric);
+}
+.pick:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+.error {
+  min-height: 1.4rem;
+  margin: 0;
+  color: var(--danger);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}

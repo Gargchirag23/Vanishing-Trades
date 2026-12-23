@@ -79,7 +79,7 @@ describe('enquiry unread state', () => {
     await renderApp({ ui: <InboxTab /> });
     const row = (await screen.findByText('Tops for a fair')).closest('li');
     expect(within(row).getByText('New')).toBeInTheDocument();
-    await user.click(within(row).getByRole('button', { name: /Open letter/ }));
+    await user.click(within(row).getByRole('button', { name: /^Chat with/ }));
     await waitFor(() => expect(within(row).queryByText('New')).toBeNull());
   });
 });

@@ -1,4 +1,6 @@
-// Apprenticeships, applications, the 5-step roadmap, progress logs and certificates (SDG 4).
+// Apprenticeships, applications, the 5-step roadmap, progress logs, certificates, the
+// learner-artisan chat, course reviews and learner scores.
+import { randomUUID } from 'node:crypto';
 import {
   Application,
   Apprenticeship,
@@ -9,7 +11,17 @@ import {
 } from '../models/index.js';
 import { APPLICATION_STATUSES, ROADMAP_STEPS } from '../../../shared/constants.js';
 import { mongoAllWords, pageParams, paginate } from '../../../shared/search.js';
-import { canMoveApplication, certCode } from '../../../shared/rules.js';
+import {
+  applicationSide,
+  byLastMessage,
+  canChat,
+  canMoveApplication,
+  certCode,
+  isChatUnread,
+} from '../../../shared/rules.js';
+import { REVIEW_MSG, reviewFields, scoreFields } from '../../../shared/reviews.js';
+import { addReview, publicReviews, reviewsBySource } from './reviewService.js';
+import { notifyMessage } from '../realtime.js';
 import { fail, MSG, plain, toId } from '../utils/http.js';
 import {
   V,
@@ -20,6 +32,8 @@ import {
   mustFind,
   myArtisan,
   pagedAggregate,
+  PUBLIC_REVIEW,
+  ratingsBy,
 } from './common.js';
 
 async function countsFor(ids) {
@@ -34,7 +48,7 @@ async function apprOut(p, artisan) {
   const count = await countsFor([p.id]);
   return V.apprenticeshipView(p, artisan || (await findPlain(Artisan, p.artisanId)), count(p.id));
 }
-async function appsOut(list) {
+async function appsOut(list, user = null) {
   const apprs = await byIds(
     Apprenticeship,
     list.map((a) => a.apprenticeshipId),
@@ -43,20 +57,31 @@ async function appsOut(list) {
     Artisan,
     Object.values(apprs).map((p) => p.artisanId),
   );
-  const learners = await byIds(
-    User,
-    list.map((a) => a.learnerId),
-  );
+  const users = await byIds(User, [
+    ...list.map((a) => a.learnerId),
+    ...Object.values(artisans).map((x) => x.userId),
+  ]);
+  const reviews = await reviewsBySource(list.map((a) => a.id));
+  const learnerScore = await ratingsBy('subjectId', {
+    subjectId: { $in: list.map((a) => toId(a.learnerId)) },
+    kind: 'course',
+    authorRole: 'artisan',
+  });
   return list.map((a) => {
     const p = apprs[a.apprenticeshipId];
+    const artisan = p ? artisans[p.artisanId] : null;
     return V.applicationView(a, {
       apprenticeship: p,
-      artisan: p ? artisans[p.artisanId] : null,
-      learner: learners[a.learnerId],
+      artisan,
+      learner: users[a.learnerId],
+      usersById: users,
+      unread: user && isChatUnread(a, applicationSide(a, user.id, artisan?.userId), user.id),
+      reviews: reviews(a.id),
+      learnerScore: learnerScore(a.learnerId),
     });
   });
 }
-const appOut = async (a) => (await appsOut([a]))[0];
+const appOut = async (a, user) => (await appsOut([a], user))[0];
 
 // ---- apprenticeships -----------------------------------------------------------------------------
 export async function list(query) {
@@ -102,8 +127,16 @@ export async function create(user, body) {
   return V.apprenticeshipView(plain(doc.toObject()), a, 0);
 }
 
+/** One opening, with what learners who finished it said. */
 export async function getOne(id) {
-  return apprOut(await mustFind(Apprenticeship, id));
+  const p = await mustFind(Apprenticeship, id);
+  const match = { apprenticeshipId: toId(p.id), ...PUBLIC_REVIEW };
+  const rating = await ratingsBy('apprenticeshipId', match);
+  return {
+    ...(await apprOut(p)),
+    rating: rating(p.id),
+    reviews: await publicReviews({ apprenticeshipId: toId(p.id) }),
+  };
 }
 
 export async function update(user, id, body) {
@@ -136,7 +169,16 @@ export async function applicationsFor(user, id) {
       .sort({ createdAt: 1, _id: 1 })
       .lean(),
   );
-  return appsOut(list);
+  return appsOut(list, user);
+}
+
+/** Every learner who applied to one of the artisan's openings, newest message first. */
+export async function artisanInbox(user) {
+  const me = await myArtisan(user);
+  if (!me) return [];
+  const mineIds = await Apprenticeship.distinct('_id', { artisanId: toId(me.id) });
+  const list = plain(await Application.find({ apprenticeshipId: { $in: mineIds } }).lean());
+  return appsOut(list.sort(byLastMessage), user);
 }
 
 /** Admin overview: every application, newest first, with the learner, the course and its artisan. */
@@ -176,7 +218,7 @@ export async function apply(user, { apprenticeshipId, motivation }) {
     roadmap: ROADMAP_STEPS.map((s) => ({ ...s, done: false, doneAt: null })),
     certificateCode: null,
   });
-  return appOut(plain(doc.toObject()));
+  return appOut(plain(doc.toObject()), user);
 }
 
 export async function mineAsLearner(user) {
@@ -185,7 +227,7 @@ export async function mineAsLearner(user) {
       .sort({ createdAt: -1, _id: -1 })
       .lean(),
   );
-  return appsOut(list);
+  return appsOut(list, user);
 }
 
 async function ownerApplication(user, id) {
@@ -207,7 +249,100 @@ export async function setStatus(user, id, { status }) {
     fail(409, `An application that is ${a.status} cannot become ${status}.`);
   return appOut(
     plain(await Application.findByIdAndUpdate(id, { $set: { status } }, { new: true }).lean()),
+    user,
   );
+}
+
+// ---- chat between the learner and the artisan ----------------------------------------------------
+/** The application, if this user is its learner or the artisan who posted the opening. */
+async function chatApplication(user, id) {
+  if (user.role === 'artisan') {
+    const { a, me } = await ownerApplication(user, id);
+    return { a, side: 'artisan', artisanUserId: me.userId };
+  }
+  const a = await learnerApplication(user, id);
+  const p = await findPlain(Apprenticeship, a.apprenticeshipId);
+  const artisan = p && (await findPlain(Artisan, p.artisanId));
+  return { a, side: 'learner', artisanUserId: artisan?.userId };
+}
+async function chatOut(a, side, user, artisanUserId) {
+  const usersById = await byIds(User, [a.learnerId, artisanUserId]);
+  return V.chatView(a, {
+    usersById,
+    canWrite: canChat(a),
+    unread: isChatUnread(a, side, user.id),
+  });
+}
+
+export async function messages(user, id) {
+  const { a, side, artisanUserId } = await chatApplication(user, id);
+  return chatOut(a, side, user, artisanUserId);
+}
+
+export async function markMessagesRead(user, id) {
+  const { side, artisanUserId } = await chatApplication(user, id);
+  const doc = await Application.findByIdAndUpdate(
+    id,
+    { $set: { [`readAt.${side}`]: new Date() } },
+    { new: true, timestamps: false },
+  ).lean();
+  return chatOut(plain(doc), side, user, artisanUserId);
+}
+
+export async function sendMessage(user, id, { message }) {
+  const { a, side, artisanUserId } = await chatApplication(user, id);
+  if (!canChat(a)) fail(409, REVIEW_MSG.chatClosed);
+  const at = new Date();
+  // The application itself has not changed, so its updatedAt stays.
+  const doc = await Application.findByIdAndUpdate(
+    id,
+    {
+      $push: {
+        messages: { id: randomUUID(), authorId: toId(user.id), message, createdAt: at },
+      },
+      $set: { [`readAt.${side}`]: at },
+    },
+    { new: true, timestamps: false },
+  ).lean();
+  const out = await chatOut(plain(doc), side, user, artisanUserId);
+  notifyMessage(out, side === 'learner' ? artisanUserId : a.learnerId);
+  return out;
+}
+
+// ---- after the course: the learner's review and the artisan's score ------------------------------
+async function reviewCourse(user, { a, p, artisan }, authorRole, fields, twice) {
+  await addReview(
+    {
+      kind: 'course',
+      sourceId: a.id,
+      authorId: user.id,
+      authorRole,
+      artisanId: p.artisanId,
+      apprenticeshipId: p.id,
+      subjectId: authorRole === 'artisan' ? a.learnerId : artisan.userId,
+      about: { en: p.title },
+      ...fields,
+    },
+    twice,
+  );
+  return appOut(a, user);
+}
+
+/** The learner reviews the course and its artisan (public). */
+export async function review(user, id, body) {
+  const a = await learnerApplication(user, id);
+  if (a.status !== 'completed') fail(409, REVIEW_MSG.notCompleted);
+  const p = await mustFind(Apprenticeship, a.apprenticeshipId);
+  const artisan = await mustFind(Artisan, p.artisanId);
+  return reviewCourse(user, { a, p, artisan }, 'learner', reviewFields(body));
+}
+
+/** The artisan scores how well the learner did. */
+export async function score(user, id, body) {
+  const { a, p, me } = await ownerApplication(user, id);
+  if (a.status !== 'completed') fail(409, REVIEW_MSG.notScorable);
+  const fields = scoreFields(body);
+  return reviewCourse(user, { a, p, artisan: me }, 'artisan', fields, REVIEW_MSG.scoredTwice);
 }
 
 export async function complete(user, id) {
@@ -235,7 +370,7 @@ export async function complete(user, id) {
     ).lean(),
   );
   return {
-    application: await appOut(updated),
+    application: await appOut(updated, user),
     certificate: V.certificateView(plain(cert.toObject())),
   };
 }
@@ -249,7 +384,7 @@ export async function setStep(user, id, stepId, { done }) {
     { $set: { 'roadmap.$.done': done, 'roadmap.$.doneAt': done ? new Date() : null } },
     { new: true },
   ).lean();
-  return appOut(plain(doc));
+  return appOut(plain(doc), user);
 }
 
 export async function progress(user, id) {

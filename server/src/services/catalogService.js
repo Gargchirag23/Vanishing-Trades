@@ -26,6 +26,7 @@ import {
   pagedAggregate,
   PUBLIC_CRAFT,
 } from './common.js';
+import { publicReviews } from './reviewService.js';
 
 const has = (v) => v !== undefined && v !== '';
 
@@ -132,7 +133,7 @@ export async function artisansNear({ lat, lng, limit }) {
 
 export async function getArtisan(id) {
   const a = await mustFind(Artisan, id);
-  const [crafts, stories, appr] = await Promise.all([
+  const [crafts, stories, appr, reviews] = await Promise.all([
     Craft.find({ artisanId: toId(a.id), ...PUBLIC_CRAFT })
       .sort({ createdAt: -1, _id: -1 })
       .lean(),
@@ -142,6 +143,7 @@ export async function getArtisan(id) {
     Apprenticeship.find({ artisanId: toId(a.id), status: 'open' })
       .sort({ deadline: 1, _id: 1 })
       .lean(),
+    publicReviews({ artisanId: toId(a.id) }),
   ]);
   const apprIds = appr.map((p) => p._id);
   const appCounts = await Application.aggregate([
@@ -154,6 +156,7 @@ export async function getArtisan(id) {
     crafts: plain(crafts).map((c) => V.craftView(c, a)),
     stories: plain(stories).map((s) => V.archiveItem(s, a)),
     apprenticeships: plain(appr).map((p) => V.apprenticeshipView(p, a, ac[p.id] || 0)),
+    reviews,
   };
 }
 

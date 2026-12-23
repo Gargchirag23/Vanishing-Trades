@@ -1,5 +1,6 @@
 // Lookups and paging helpers shared by the services.
-import { Artisan, AuditLog, Craft, Story, User } from '../models/index.js';
+import { Artisan, AuditLog, Craft, Review, Story, User } from '../models/index.js';
+import { ratingFrom } from '../../../shared/reviews.js';
 import { mongoAllWords, pageParams, paginate } from '../../../shared/search.js';
 import * as V from '../../../shared/views.js';
 import { fail, isObjectId, MSG, plain, toId } from '../utils/http.js';
@@ -45,10 +46,22 @@ export async function ensureArtisanProfile(user) {
 /** Pieces the public may see. Pieces stored before gallery review existed count as approved. */
 export const PUBLIC_CRAFT = { reviewStatus: { $nin: ['pending', 'rejected'] } };
 
-/** Works and approved-story counts for many artisans at once. */
+/** Average rating per value of `field` for the matching reviews; a lookup function. */
+export async function ratingsBy(field, match) {
+  const rows = await Review.aggregate([
+    { $match: match },
+    { $group: { _id: `$${field}`, sum: { $sum: '$rating' }, n: { $sum: 1 } } },
+  ]);
+  const m = Object.fromEntries(rows.map((r) => [String(r._id), ratingFrom(r.sum, r.n)]));
+  return (id) => m[id] || ratingFrom();
+}
+/** Reviews written about an artisan (by buyers and learners) are the public ones. */
+export const PUBLIC_REVIEW = { authorRole: { $ne: 'artisan' } };
+
+/** Works, approved-story counts and the public rating for many artisans at once. */
 export async function artisanCounts(ids) {
   const objIds = ids.map(toId).filter(Boolean);
-  const [works, stories] = await Promise.all([
+  const [works, stories, rating] = await Promise.all([
     Craft.aggregate([
       { $match: { artisanId: { $in: objIds }, ...PUBLIC_CRAFT } },
       { $group: { _id: '$artisanId', n: { $sum: 1 } } },
@@ -57,10 +70,11 @@ export async function artisanCounts(ids) {
       { $match: { artisanId: { $in: objIds }, status: 'approved' } },
       { $group: { _id: '$artisanId', n: { $sum: 1 } } },
     ]),
+    ratingsBy('artisanId', { artisanId: { $in: objIds }, ...PUBLIC_REVIEW }),
   ]);
   const w = Object.fromEntries(works.map((x) => [String(x._id), x.n]));
   const s = Object.fromEntries(stories.map((x) => [String(x._id), x.n]));
-  return (id) => ({ worksCount: w[id] || 0, storiesCount: s[id] || 0 });
+  return (id) => ({ worksCount: w[id] || 0, storiesCount: s[id] || 0, rating: rating(id) });
 }
 
 export async function artisanOut(a) {

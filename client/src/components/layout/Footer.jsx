@@ -46,9 +46,8 @@ export default function Footer() {
           <div className={s.goals}>
             <p className={s.head}>{t('footer.goalsHead')}</p>
             <ul>
-              <li>{t('footer.goal8')}</li>
               <li>{t('footer.goal11')}</li>
-              <li>{t('footer.goal4')}</li>
+              <li>{t('footer.goal8')}</li>
             </ul>
           </div>
           <div className={s.small}>

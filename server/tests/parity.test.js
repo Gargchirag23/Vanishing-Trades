@@ -205,6 +205,14 @@ const scenarios = {
       ['GET', `/apprenticeships/${P(1)}/applications`, ['artisan', 'admin']],
       ['POST', '/applications', ['learner']],
       ['GET', '/applications/mine', ['learner']],
+      ['GET', '/applications/inbox', ['artisan']],
+      ['GET', `/applications/${AP(1)}/messages`, ['learner', 'artisan']],
+      ['POST', `/applications/${AP(1)}/messages`, ['learner', 'artisan']],
+      ['POST', `/applications/${AP(1)}/messages/read`, ['learner', 'artisan']],
+      ['POST', `/applications/${AP(1)}/review`, ['learner']],
+      ['POST', `/applications/${AP(1)}/score`, ['artisan']],
+      ['PATCH', `/enquiries/${E(1)}/sold`, ['artisan']],
+      ['POST', `/enquiries/${E(1)}/review`, ['buyer', 'artisan']],
       ['PATCH', `/applications/${AP(3)}/status`, ['artisan']],
       ['POST', `/applications/${AP(2)}/complete`, ['artisan']],
       ['PATCH', `/applications/${AP(2)}/roadmap/s3`, ['learner']],
@@ -2188,6 +2196,315 @@ const scenarios = {
     expect(audit.body.data.items.map((x) => x.action)).toEqual(
       expect.arrayContaining(['artisan.verify', 'artisan.unverify', 'artisan.verify_reject']),
     );
+  },
+
+  async 'learner and artisan chat about an application'(api) {
+    const learner = await api.login('learner');
+    const artisan = await api.login('artisan');
+    const buyer = await api.login('buyer');
+    const path = `/applications/${AP(1)}/messages`;
+    const said = (b) => b.data.messages.map((m) => [m.authorRole, m.author.name, m.message]);
+    const unreadOf = async (label, token) => {
+      const r = await api.call(label, 'GET', path, { token }, (b) => b.data.unread);
+      return r.body.data.unread;
+    };
+
+    const empty = await api.call('no messages yet', 'GET', path, { token: learner }, (b) => b.data);
+    expect(empty.body.data).toEqual({
+      applicationId: AP(1),
+      canWrite: true,
+      unread: false,
+      messages: [],
+    });
+
+    const sent = await api.call(
+      'learner writes',
+      'POST',
+      path,
+      { token: learner, body: { message: 'May I visit on Saturday?' } },
+      said,
+    );
+    expect(sent.status).toBe(201);
+    expect(said(sent.body)).toEqual([['learner', 'Meera Hegde', 'May I visit on Saturday?']]);
+    expect(await unreadOf('unread for the artisan', artisan)).toBe(true);
+    expect(await unreadOf('not unread for the writer', learner)).toBe(false);
+
+    // The artisan's inbox lists every learner who applied, newest message first.
+    const inbox = await api.call(
+      'artisan learner inbox',
+      'GET',
+      '/applications/inbox',
+      { token: artisan },
+      (b) => b.data.map((a) => [a.learner.name, a.unread, a.messagesCount]),
+    );
+    expect(inbox.body.data[0]).toMatchObject({ id: AP(1), unread: true, messagesCount: 1 });
+
+    const read = await api.call(
+      'artisan reads',
+      'POST',
+      `${path}/read`,
+      { token: artisan },
+      (b) => b.data.unread,
+    );
+    expect(read.body.data.unread).toBe(false);
+    await api.call(
+      'artisan answers',
+      'POST',
+      path,
+      { token: artisan, body: { message: 'Yes, come by ten.' } },
+      said,
+    );
+    const mine = await api.call(
+      'learner sees the new mark on the application',
+      'GET',
+      '/applications/mine',
+      { token: learner },
+      (b) => b.data.map((a) => [a.unread, a.messagesCount]),
+    );
+    expect(mine.body.data.find((a) => a.id === AP(1))).toMatchObject({
+      unread: true,
+      messagesCount: 2,
+    });
+
+    expect(
+      (await api.call('empty message', 'POST', path, { token: learner, body: {} }, errKeys)).status,
+    ).toBe(422);
+    for (const [who, token] of [
+      ['buyer', buyer],
+      ['admin', await api.login('admin')],
+    ]) {
+      expect((await api.call(`${who} cannot read`, 'GET', path, { token }, msg)).status).toBe(403);
+      expect(
+        (await api.call(`${who} cannot write`, 'POST', path, { token, body: {} }, msg)).status,
+      ).toBe(403);
+    }
+    // Someone else's application: the learner did not send it, the artisan does not own the course.
+    expect(
+      (
+        await api.call(
+          'another learner',
+          'GET',
+          `/applications/${AP(3)}/messages`,
+          { token: learner },
+          msg,
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await api.call(
+          'another artisan',
+          'POST',
+          `/applications/${AP(2)}/messages`,
+          { token: artisan, body: { message: 'Hello' } },
+          msg,
+        )
+      ).status,
+    ).toBe(404);
+
+    // Declining an application closes its chat but keeps what was said.
+    await api.call(
+      'decline',
+      'PATCH',
+      `/applications/${AP(3)}/status`,
+      { token: artisan, body: { status: 'rejected' } },
+      (b) => b.data.status,
+    );
+    const closed = await api.call(
+      'write after declining',
+      'POST',
+      `/applications/${AP(3)}/messages`,
+      { token: artisan, body: { message: 'Sorry' } },
+      msg,
+    );
+    expect(closed.status).toBe(409);
+  },
+
+  async 'a sale lets the buyer and the artisan review each other'(api) {
+    const buyer = await api.login('buyer');
+    const artisan = await api.login('artisan');
+    const enquiry = `/enquiries/${E(1)}`;
+    const review = (label, token, body, pick) =>
+      api.call(label, 'POST', `${enquiry}/review`, { token, body }, pick);
+    const publicRating = async (label) =>
+      (
+        await api.call(label, 'GET', `/artisans/${A(1)}`, {}, (b) => [
+          b.data.rating,
+          b.data.reviews.map((r) => [r.author.name, r.rating, r.comment, r.about]),
+        ])
+      ).body.data;
+
+    expect((await review('review before the sale', buyer, { rating: 5 }, msg)).status).toBe(409);
+    expect(
+      (
+        await api.call(
+          'the buyer cannot record a sale',
+          'PATCH',
+          `${enquiry}/sold`,
+          { token: buyer, body: { sold: true } },
+          msg,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await api.call(
+          'an outsider cannot record a sale',
+          'PATCH',
+          `/enquiries/${E(3)}/sold`,
+          { token: artisan, body: { sold: true } },
+          msg,
+        )
+      ).status,
+    ).toBe(404);
+    const setSold = (label, sold) =>
+      api.call(label, 'PATCH', `${enquiry}/sold`, { token: artisan, body: { sold } }, (b) =>
+        Boolean(b.data?.soldAt),
+      );
+    expect((await setSold('sold', true)).body.data.soldAt).not.toBeNull();
+    expect((await setSold('sold by mistake', false)).body.data.soldAt).toBeNull();
+    await setSold('sold again', true);
+
+    const before = await publicRating('profile before the review');
+    for (const rating of [undefined, 0, 6, 3.5])
+      expect((await review(`rating ${rating}`, buyer, { rating }, (b) => b.errors)).status).toBe(
+        422,
+      );
+    const made = await review(
+      'buyer reviews',
+      buyer,
+      { rating: 4, comment: 'Well packed and bright.' },
+      (b) => b.data.reviews.buyer.rating,
+    );
+    expect(made.status).toBe(201);
+    expect(made.body.data.reviews.artisan).toBeNull();
+    expect((await review('buyer reviews twice', buyer, { rating: 1 }, msg)).status).toBe(409);
+    const back = await review('artisan reviews the buyer', artisan, { rating: 5 }, (b) => [
+      b.data.reviews.artisan.rating,
+      b.data.reviews.artisan.comment,
+      b.data.buyerRating,
+    ]);
+    expect(back.body.data.buyerRating).toEqual({ average: 5, count: 1 });
+    expect((await setSold('undo after a review', false)).status).toBe(409);
+
+    // Only the review of the artisan is public.
+    const after = await publicRating('profile after the review');
+    expect(after.rating).toEqual({ average: 4, count: before.rating.count + 1 });
+    expect(after.reviews).toHaveLength(before.reviews.length + 1);
+    expect(after.reviews[0]).toMatchObject({
+      kind: 'purchase',
+      rating: 4,
+      author: { name: 'Ananya Rao' },
+      about: { en: 'Small rocking horse' },
+    });
+
+    expect(
+      (await review('admin cannot review', await api.login('admin'), { rating: 5 }, msg)).status,
+    ).toBe(403);
+    expect(
+      (
+        await api.call(
+          'outsider review',
+          'POST',
+          `/enquiries/${E(3)}/review`,
+          { token: buyer, body: { rating: 5 } },
+          msg,
+        )
+      ).status,
+    ).toBe(404);
+
+    // Anyone signed in can report a review; a report reviewer can take it down.
+    const flag = await api.call(
+      'report the review',
+      'POST',
+      '/flags',
+      {
+        token: artisan,
+        body: { targetType: 'review', targetId: after.reviews[0].id, reason: 'Not a real order.' },
+      },
+      (b) => b.data.targetLabel,
+    );
+    expect(flag.status).toBe(201);
+    await api.call(
+      'remove the review',
+      'POST',
+      `/admin/flags/${flag.body.data.id}/resolve`,
+      { token: await api.login('report-reviewer'), body: { action: 'remove' } },
+      (b) => b.data.resolution,
+    );
+    expect((await publicRating('profile after removal')).rating).toEqual(before.rating);
+  },
+
+  async 'after a course the learner reviews it and the artisan scores the learner'(api) {
+    const learner = await api.login('learner');
+    const artisan = await api.login('artisan');
+    const review = (label, id, token, body, pick) =>
+      api.call(label, 'POST', `/applications/${id}/review`, { token, body }, pick);
+    const score = (label, id, token, body, pick) =>
+      api.call(label, 'POST', `/applications/${id}/score`, { token, body }, pick);
+    const marks = { technique: 5, effort: 4, reliability: 4, comment: 'Steady hands.' };
+
+    expect(
+      (await review('review a running course', AP(2), learner, { rating: 5 }, msg)).status,
+    ).toBe(409);
+    expect((await score('score an applicant', AP(3), artisan, marks, msg)).status).toBe(409);
+    expect((await score('learners cannot score', AP(1), learner, marks, msg)).status).toBe(403);
+    expect((await review('artisans use scores', AP(1), artisan, { rating: 5 }, msg)).status).toBe(
+      403,
+    );
+    expect((await score('another artisan’s learner', AP(2), artisan, marks, msg)).status).toBe(404);
+    expect(
+      (await score('a mark is missing', AP(1), artisan, { technique: 5 }, (b) => b.errors)).status,
+    ).toBe(422);
+
+    // Finish a course from application to certificate.
+    const applied = await api.call(
+      'accept',
+      'PATCH',
+      `/applications/${AP(4)}/status`,
+      { token: artisan, body: { status: 'accepted' } },
+      (b) => b.data.status,
+    );
+    expect(applied.status).toBe(200);
+    await api.call('complete', 'POST', `/applications/${AP(4)}/complete`, { token: artisan }, (b) =>
+      CERT_RE.test(b.data.certificate.code),
+    );
+    const scored = await score('score the learner', AP(4), artisan, marks, (b) =>
+      [b.data.score, b.data.learnerScore].map((x) => ({
+        ...x,
+        id: undefined,
+        createdAt: undefined,
+      })),
+    );
+    expect(scored.status).toBe(201);
+    expect(scored.body.data.score).toMatchObject({
+      rating: 4.3,
+      scores: { technique: 5, effort: 4, reliability: 4 },
+      comment: 'Steady hands.',
+    });
+    expect(scored.body.data.learnerScore).toEqual({ average: 4.3, count: 1 });
+    expect((await score('score twice', AP(4), artisan, marks, msg)).status).toBe(409);
+
+    const reviewed = await review(
+      'learner reviews the course',
+      AP(1),
+      learner,
+      { rating: 5, comment: 'Patient teaching.' },
+      (b) => b.data.review.rating,
+    );
+    expect(reviewed.status).toBe(201);
+    expect((await review('review twice', AP(1), learner, { rating: 1 }, msg)).status).toBe(409);
+    const course = await api.call('the course page', 'GET', `/apprenticeships/${P(1)}`, {}, (b) => [
+      b.data.rating,
+      b.data.reviews.map((r) => [r.kind, r.author.name, r.rating]),
+    ]);
+    expect(course.body.data.rating).toEqual({ average: 5, count: 1 });
+    // Scores are for the learner and the artisans they apply to, never public.
+    expect(JSON.stringify(course.body.data)).not.toContain('reliability');
+    const profile = await api.call('the artisan page', 'GET', `/artisans/${A(1)}`, {}, (b) =>
+      b.data.reviews.map((r) => [r.kind, r.scores ?? null]),
+    );
+    expect(profile.body.data.reviews.every((r) => r.scores === null)).toBe(true);
   },
 };
 

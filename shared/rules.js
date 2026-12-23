@@ -74,6 +74,31 @@ export const enquirySide = (e, userId, artisanUserId) =>
       ? 'artisan'
       : null;
 
+/** Which side of an application a user is on: 'learner', 'artisan', or null (admin / outsider). */
+export const applicationSide = (a, userId, artisanUserId) =>
+  String(a.learnerId) === String(userId)
+    ? 'learner'
+    : artisanUserId && String(artisanUserId) === String(userId)
+      ? 'artisan'
+      : null;
+
+/** The chat stays open for the whole apprenticeship and after it, but not once declined. */
+export const canChat = (a) => a.status !== 'rejected';
+
+/** True when the other side sent the last message and this side has not read it since. */
+export function isChatUnread(a, side, userId) {
+  const last = (a.messages || []).at(-1);
+  if (!side || !last || String(last.authorId) === String(userId)) return false;
+  const readAt = a.readAt?.[side];
+  return !readAt || new Date(readAt).getTime() < new Date(last.createdAt).getTime();
+}
+
+/** Applications with the newest message (or, with none, the newest application) first. */
+export const byLastMessage = (x, y) => {
+  const at = (a) => new Date((a.messages || []).at(-1)?.createdAt || a.createdAt).getTime();
+  return at(y) - at(x) || (x.id < y.id ? 1 : -1);
+};
+
 /** True when the other side wrote last and this side has not read it since. */
 export function isUnread(e, side, userId) {
   if (!side) return false;

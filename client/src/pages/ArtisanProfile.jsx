@@ -15,7 +15,9 @@ import { FormField, FormErrors } from '../components/ui/Form.jsx';
 import { AsyncView, EmptyScene } from '../components/ui/Scenes.jsx';
 import { ApprenticeshipTicket, CraftTicket, StoryTicket } from '../components/Tickets.jsx';
 import ReportButton from '../components/ReportButton.jsx';
+import { ReviewList } from '../components/reviews/Reviews.jsx';
 import { VerifiedBadge } from '../components/ui/Badges.jsx';
+import { RatingLine } from '../components/ui/Stars.jsx';
 import { formatDate } from '../lib/format.js';
 import s from './ArtisanProfile.module.css';
 import L from './Listing.module.css';
@@ -120,6 +122,7 @@ export default function ArtisanProfile() {
               <div className={s.intro}>
                 <p className="caption">{t(`craft.${a.craftType}`)}</p>
                 <h1 className={`${s.name} ink`}>{a.name}</h1>
+                <RatingLine rating={a.rating} />
                 {a.verified && (
                   <p className={s.verified}>
                     <VerifiedBadge />{' '}
@@ -208,6 +211,7 @@ export default function ArtisanProfile() {
                 </ul>
               </section>
             )}
+            <ReviewList id="reviews-title" reviews={a.reviews} rating={a.rating} />
             <ReportButton targetType="artisan" targetId={a.id} />
           </>
         )}

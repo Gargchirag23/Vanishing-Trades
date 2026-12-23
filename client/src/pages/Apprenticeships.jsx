@@ -5,7 +5,6 @@ import { useAsync } from '../hooks/useAsync.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useUrlFilters } from '../hooks/useUrlFilters.js';
 import PageHeader from '../components/PageHeader.jsx';
-import SdgStamp from '../components/ui/SdgStamp.jsx';
 import { FilterDrawer, SearchBox, SelectFilter } from '../components/Filters.jsx';
 import { AsyncView, EmptyScene } from '../components/ui/Scenes.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
@@ -25,12 +24,7 @@ export default function Apprenticeships() {
   const active = ['q', 'craftType', 'status'].filter((k) => f[k]).length;
   return (
     <div className="page">
-      <PageHeader
-        title={t('appr.title')}
-        lede={t('appr.lede')}
-        note={t('appr.note')}
-        art={<SdgStamp goal={4} size={170} rotate={-5} />}
-      />
+      <PageHeader title={t('appr.title')} lede={t('appr.lede')} note={t('appr.note')} />
       <div className={s.layout}>
         <FilterDrawer title={t('filters.title')} activeCount={active} onClear={clear}>
           <SearchBox

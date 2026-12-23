@@ -1,4 +1,4 @@
-# Thread client
+# VanishingTrades client
 
 React 18 + Vite, React Router, Axios, react-i18next (English, Kannada, Hindi), framer-motion (lazy
 `LazyMotion` + `m`), Recharts (admin only, lazy). Custom CSS with tokens and CSS Modules; a small

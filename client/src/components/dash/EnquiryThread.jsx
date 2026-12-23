@@ -1,61 +1,67 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { enquiries } from '../../api/index.js';
-import { useForm } from '../../hooks/useForm.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { schemas } from '../../../../shared/validation.js';
+import { useTyping } from '../../hooks/useTyping.js';
 import { localize } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
+import { announceRead, sendTyping, useChatRoom, usePolling } from '../../lib/realtime.js';
 import { StatusBadge } from '../ui/Badges.jsx';
-import { FormErrors, FormField } from '../ui/Form.jsx';
 import StampButton from '../ui/StampButton.jsx';
-import { sendTyping, useEnquiryRoom } from '../../lib/realtime.js';
+import { RatingLine } from '../ui/Stars.jsx';
+import SaleReviews from '../reviews/SaleReviews.jsx';
+import ChatBox from './ChatBox.jsx';
 import s from './EnquiryThread.module.css';
 
-/** One enquiry as a letter thread with reply and close/reopen. `me` is the signed-in user. */
+/** One enquiry as a chat, with close/reopen, sale and reviews. `me` is the signed-in user. */
 export default function EnquiryThread({ enquiry, me, onChange }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const [open, setOpen] = useState(false);
-  const form = useForm({ message: '' }, { schema: schemas.reply });
+  const { typing, setTyping } = useTyping();
   const counterpart = me.role === 'buyer' ? enquiry.artisan?.name : enquiry.buyer?.name;
-  const [typing, setTyping] = useState(null);
-  const typingTimer = useRef(null);
-  const participant = me.role !== 'admin';
+  const closed = enquiry.status === 'closed';
+  // The letter that started it is the first message of the chat.
+  const messages = [
+    {
+      id: enquiry.id,
+      author: enquiry.buyer,
+      message: enquiry.message,
+      createdAt: enquiry.createdAt,
+    },
+    ...enquiry.replies,
+  ];
 
-  // Opening an unread thread marks it read for this side.
+  // Opening an unread chat, or getting a message while it is open, marks it read.
   useEffect(() => {
-    if (!open || !enquiry.unread || !participant) return;
+    if (!open || !enquiry.unread) return;
     enquiries
       .markRead(enquiry.id)
-      .then(onChange)
+      .then((e) => {
+        onChange(e);
+        announceRead();
+      })
       .catch(() => {});
-  }, [open, enquiry.unread, enquiry.id, participant, onChange]);
+  }, [open, enquiry.unread, enquiry.id, onChange]);
 
-  // While open: replies and "typing…" from the other side arrive live (WebSocket).
-  useEnquiryRoom(enquiry.id, open, {
-    onReply: (updated) => {
+  useChatRoom('enquiry', enquiry.id, open, {
+    onMessage: ({ enquiry: updated }) => {
       setTyping(null);
       onChange(updated);
-      if (participant) enquiries.markRead(enquiry.id).catch(() => {});
+      enquiries.markRead(enquiry.id).catch(() => {});
     },
-    onTyping: (name) => {
-      setTyping(name);
-      clearTimeout(typingTimer.current);
-      typingTimer.current = setTimeout(() => setTyping(null), 3000);
-    },
+    onTyping: setTyping,
   });
-  useEffect(() => () => clearTimeout(typingTimer.current), []);
+  usePolling(
+    () =>
+      enquiries
+        .getOne(enquiry.id)
+        .then((e) => e.replies.length >= enquiry.replies.length && onChange(e))
+        .catch(() => {}),
+    open,
+    8000,
+  );
 
-  const reply = async (e) => {
-    e.preventDefault();
-    const r = await form.submit((v) => enquiries.reply(enquiry.id, v.message));
-    if (r.ok) {
-      form.set('message', '');
-      toast.success(t('enquiry.replySent'));
-      onChange(r.result);
-    }
-  };
   const setStatus = async (status) => {
     try {
       onChange(await enquiries.setStatus(enquiry.id, status));
@@ -78,6 +84,9 @@ export default function EnquiryThread({ enquiry, me, onChange }) {
             {' — '}
             {formatDate(enquiry.updatedAt, i18n.language)}
           </p>
+          {me.role === 'artisan' && (
+            <RatingLine rating={enquiry.buyerRating} label={t('feedback.asBuyer')} />
+          )}
         </div>
         {enquiry.unread && <span className={s.newBadge}>{t('enquiry.new')}</span>}
         <StatusBadge status={enquiry.status} />
@@ -85,70 +94,32 @@ export default function EnquiryThread({ enquiry, me, onChange }) {
           type="button"
           className={s.toggle}
           aria-expanded={open}
-          aria-controls={`thread-${enquiry.id}`}
           onClick={() => setOpen((o) => !o)}
         >
-          {open
-            ? t('enquiry.hideThread')
-            : t('enquiry.showThread', { count: enquiry.replies.length })}
+          {open ? t('chat.close') : `${t('chat.open', { name: counterpart })} (${messages.length})`}
         </button>
       </div>
       {open && (
-        <div id={`thread-${enquiry.id}`} className={s.thread}>
-          <ol className={s.letters}>
-            <li className={s.letter} data-mine={enquiry.buyer?.id === me.id}>
-              <p className={s.from}>
-                {enquiry.buyer?.name} — {formatDate(enquiry.createdAt, i18n.language)}
-              </p>
-              <p>{enquiry.message}</p>
-            </li>
-            {enquiry.replies.map((r) => (
-              <li key={r.id} className={s.letter} data-mine={r.author?.id === me.id}>
-                <p className={s.from}>
-                  {r.author?.name} ({t(`role.${r.authorRole}`)}) —{' '}
-                  {formatDate(r.createdAt, i18n.language)}
-                </p>
-                <p>{r.message}</p>
-              </li>
-            ))}
-          </ol>
-          <p className={s.typing} aria-live="polite">
-            {typing ? t('enquiry.typing', { name: typing }) : ''}
-          </p>
-          {enquiry.status !== 'closed' && me.role !== 'admin' && (
-            <form onSubmit={reply} noValidate className={s.reply}>
-              <FormErrors message={form.message} />
-              <FormField
-                label={t('enquiry.yourReply')}
-                error={form.errors.message}
-                count={form.values.message.length}
-                max={1000}
-                required
-              >
-                <textarea
-                  rows={3}
-                  {...form.bind('message')}
-                  onInput={() => sendTyping(enquiry.id)}
-                />
-              </FormField>
-              <StampButton type="submit" size="sm" busy={form.submitting}>
-                {t('enquiry.sendReply')}
-              </StampButton>
-            </form>
-          )}
-          {me.role !== 'admin' && (
-            <div className={s.statusRow}>
-              {enquiry.status === 'closed' ? (
-                <StampButton variant="ghost" size="sm" onClick={() => setStatus('open')}>
-                  {t('enquiry.reopen')}
-                </StampButton>
-              ) : (
-                <StampButton variant="ghost" size="sm" onClick={() => setStatus('closed')}>
-                  {t('enquiry.close')}
-                </StampButton>
-              )}
-            </div>
-          )}
+        <div className={s.thread}>
+          <ChatBox
+            withName={counterpart}
+            meId={me.id}
+            messages={messages}
+            typing={typing}
+            closedNote={closed ? t('chat.closed') : null}
+            onSend={async (text) => onChange(await enquiries.reply(enquiry.id, text))}
+            onTyping={() => sendTyping('enquiry', enquiry.id)}
+          />
+          <SaleReviews enquiry={enquiry} me={me} onChange={onChange} />
+          <div className={s.statusRow}>
+            <StampButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatus(closed ? 'open' : 'closed')}
+            >
+              {closed ? t('enquiry.reopen') : t('enquiry.close')}
+            </StampButton>
+          </div>
         </div>
       )}
     </li>

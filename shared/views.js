@@ -1,5 +1,7 @@
 // Serializers from plain stored records (ids as strings, dates as ISO strings) to API shapes.
 // Both the mock and the server call these, so response shapes cannot drift apart.
+import { ratingFrom } from './reviews.js';
+
 const iso = (d) => (d == null ? null : d instanceof Date ? d.toISOString() : String(d));
 const seg = (s) => ({ id: s.id, start: s.start ?? null, end: s.end ?? null, text: s.text });
 const loc = (l) => {
@@ -54,6 +56,7 @@ export const artisanView = (a, counts = {}) => ({
   verifiedAt: isVerified(a) ? iso(a.verifyDecidedAt) : null,
   worksCount: counts.worksCount ?? 0,
   storiesCount: counts.storiesCount ?? 0,
+  rating: counts.rating ?? ratingFrom(),
   createdAt: iso(a.createdAt),
   updatedAt: iso(a.updatedAt),
 });
@@ -153,7 +156,32 @@ export const archiveItem = (s, artisan) => {
   return v;
 };
 
-export const enquiryView = (e, { buyer, artisan, craft, usersById, unread = false }) => ({
+export const reviewView = (r, author) => ({
+  id: r.id,
+  kind: r.kind,
+  author: publicUser(author),
+  authorRole: r.authorRole,
+  rating: r.rating,
+  scores: r.scores
+    ? {
+        technique: r.scores.technique,
+        effort: r.scores.effort,
+        reliability: r.scores.reliability,
+      }
+    : null,
+  comment: r.comment || '',
+  about: r.about ? loc(r.about) : null,
+  createdAt: iso(r.createdAt),
+});
+const reviewBy = (reviews, role, usersById) => {
+  const r = reviews.find((x) => x.authorRole === role);
+  return r ? reviewView(r, usersById[r.authorId]) : null;
+};
+
+export const enquiryView = (
+  e,
+  { buyer, artisan, craft, usersById, unread = false, reviews = [], buyerRating },
+) => ({
   id: e.id,
   buyer: publicUser(buyer),
   artisan: artisanRef(artisan),
@@ -177,6 +205,12 @@ export const enquiryView = (e, { buyer, artisan, craft, usersById, unread = fals
       createdAt: iso(r.createdAt),
     };
   }),
+  soldAt: iso(e.soldAt),
+  reviews: {
+    buyer: reviewBy(reviews, 'buyer', usersById),
+    artisan: reviewBy(reviews, 'artisan', usersById),
+  },
+  buyerRating: buyerRating ?? ratingFrom(),
   createdAt: iso(e.createdAt),
   updatedAt: iso(e.updatedAt),
 });
@@ -199,7 +233,10 @@ export const apprenticeshipView = (p, artisan, applicationsCount = 0) => ({
   updatedAt: iso(p.updatedAt),
 });
 
-export const applicationView = (a, { apprenticeship, artisan, learner }) => ({
+export const applicationView = (
+  a,
+  { apprenticeship, artisan, learner, usersById = {}, unread = false, reviews = [], learnerScore },
+) => ({
   id: a.id,
   apprenticeshipId: a.apprenticeshipId,
   apprenticeship: apprenticeship
@@ -207,6 +244,7 @@ export const applicationView = (a, { apprenticeship, artisan, learner }) => ({
         id: apprenticeship.id,
         title: apprenticeship.title,
         craftType: apprenticeship.craftType,
+        artisanId: artisan?.id ?? null,
         artisanName: artisan?.name || '',
         durationWeeks: apprenticeship.durationWeeks,
       }
@@ -221,8 +259,27 @@ export const applicationView = (a, { apprenticeship, artisan, learner }) => ({
     doneAt: iso(s.doneAt),
   })),
   certificateCode: a.certificateCode ?? null,
+  messagesCount: (a.messages || []).length,
+  unread: Boolean(unread),
+  review: reviewBy(reviews, 'learner', usersById),
+  score: reviewBy(reviews, 'artisan', usersById),
+  learnerScore: learnerScore ?? ratingFrom(),
   createdAt: iso(a.createdAt),
   updatedAt: iso(a.updatedAt),
+});
+
+/** The learner-artisan chat of one application. Only those two people ever receive it. */
+export const chatView = (a, { usersById, unread = false, canWrite = true }) => ({
+  applicationId: a.id,
+  canWrite,
+  unread: Boolean(unread),
+  messages: (a.messages || []).map((m) => ({
+    id: m.id,
+    author: publicUser(usersById[m.authorId]),
+    authorRole: m.authorId === a.learnerId ? 'learner' : 'artisan',
+    message: m.message,
+    createdAt: iso(m.createdAt),
+  })),
 });
 
 export const progressView = (p) => ({

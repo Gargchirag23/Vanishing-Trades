@@ -8,7 +8,6 @@ import { useAsync } from '../hooks/useAsync.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import PageHeader from '../components/PageHeader.jsx';
 import StampButton from '../components/ui/StampButton.jsx';
-import SdgStamp from '../components/ui/SdgStamp.jsx';
 import { FormField } from '../components/ui/Form.jsx';
 import { EmptyScene, LoadingScene } from '../components/ui/Scenes.jsx';
 import CraftArt from '../components/art/CraftArt.jsx';
@@ -72,9 +71,6 @@ function Certificate({ cert }) {
           {t('verify.codeLabel')} <strong>{cert.code}</strong>
         </p>
         <CertificateQr code={cert.code} />
-        <div className={s.seal}>
-          <SdgStamp goal={4} size={92} rotate={-12} caption={false} />
-        </div>
       </div>
     </article>
   );

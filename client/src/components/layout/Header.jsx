@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, homeFor } from '../../context/AuthContext.jsx';
 import LangSwitch from '../ui/LangSwitch.jsx';
+import Logo from '../brand/Logo.jsx';
 import s from './Header.module.css';
 
 const PUBLIC_LINKS = [
@@ -31,12 +32,7 @@ export default function Header() {
     <header className={s.header}>
       <div className={`page ${s.bar}`}>
         <NavLink to="/" className={s.brand}>
-          <span className={s.mark} aria-hidden="true">
-            T
-          </span>
-          <span className={s.word}>
-            T<span className={s.trades}>hread</span>
-          </span>
+          <Logo tagline={t('brand.tagline')} />
         </NavLink>
         <button
           type="button"

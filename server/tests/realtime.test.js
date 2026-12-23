@@ -135,3 +135,29 @@ describe('live enquiry chat', () => {
     await echo;
   });
 });
+
+describe('live learner chat', () => {
+  const id = oid('a7', 1);
+
+  it('lets only the learner and the artisan join', async () => {
+    const join = async (role) =>
+      (await open(await login(role))).emitWithAck('application:join', id);
+    expect(await join('learner')).toEqual({ ok: true });
+    expect(await join('artisan')).toEqual({ ok: true });
+    expect(await join('buyer')).toEqual({ ok: false });
+    expect(await join('admin')).toEqual({ ok: false });
+  });
+
+  it('pushes a message to the other side and tells them it is new', async () => {
+    const learnerToken = await login('learner');
+    const artisan = await open(await login('artisan'));
+    await artisan.emitWithAck('application:join', id);
+    const got = next(artisan, 'application:message');
+    const ping = next(artisan, 'application:new');
+    await api('POST', `/applications/${id}/messages`, learnerToken, { message: 'Is Monday fine?' });
+    const { chat } = await got;
+    expect(chat.applicationId).toBe(id);
+    expect(chat.messages.at(-1).message).toBe('Is Monday fine?');
+    expect(await ping).toEqual({ applicationId: id });
+  });
+});

@@ -176,6 +176,8 @@ const enquirySchema = new Schema(
     message: String,
     status: { type: String, enum: ENQUIRY_STATUSES, default: 'open' },
     replies: { type: [reply], default: [] },
+    // Set by the artisan once the piece is paid for and handed over; opens the reviews.
+    soldAt: { type: Date, default: null },
     // When each side last read the thread (for unread counts).
     readAt: {
       buyer: { type: Date, default: null },
@@ -226,6 +228,12 @@ const applicationSchema = new Schema(
     status: { type: String, enum: APPLICATION_STATUSES, default: 'applied' },
     roadmap: { type: [step], default: [] },
     certificateCode: { type: String, default: null },
+    // Chat between the learner and the artisan, and when each side last read it.
+    messages: { type: [reply], default: [] },
+    readAt: {
+      learner: { type: Date, default: null },
+      artisan: { type: Date, default: null },
+    },
   },
   opts,
 );
@@ -257,6 +265,31 @@ const certificateSchema = new Schema(
   opts,
 );
 certificateSchema.index({ code: 1 }, { unique: true });
+
+// Written once per side after a sale or a completed course (shared/reviews.js).
+const reviewSchema = new Schema(
+  {
+    kind: { type: String, enum: ['purchase', 'course'], required: true },
+    sourceId: { type: ObjectId, required: true }, // the enquiry or the application
+    authorId: { type: ObjectId, ref: 'User', required: true },
+    authorRole: { type: String, enum: ['buyer', 'learner', 'artisan'], required: true },
+    artisanId: { type: ObjectId, ref: 'Artisan', required: true },
+    apprenticeshipId: { type: ObjectId, ref: 'Apprenticeship', default: null },
+    subjectId: { type: ObjectId, ref: 'User', required: true }, // the person reviewed
+    rating: { type: Number, min: 1, max: 5, required: true },
+    scores: {
+      type: new Schema({ technique: Number, effort: Number, reliability: Number }, { _id: false }),
+      default: null,
+    },
+    comment: { type: String, default: '' },
+    about: { type: new Schema(localized, { _id: false }), default: null },
+  },
+  opts,
+);
+reviewSchema.index({ sourceId: 1, authorRole: 1 }, { unique: true });
+reviewSchema.index({ artisanId: 1, authorRole: 1, createdAt: -1 });
+reviewSchema.index({ subjectId: 1, kind: 1, authorRole: 1 });
+reviewSchema.index({ apprenticeshipId: 1, authorRole: 1 });
 
 const flagSchema = new Schema(
   {
@@ -294,6 +327,7 @@ export const Apprenticeship = define('Apprenticeship', apprenticeshipSchema);
 export const Application = define('Application', applicationSchema);
 export const ProgressLog = define('ProgressLog', progressSchema);
 export const Certificate = define('Certificate', certificateSchema);
+export const Review = define('Review', reviewSchema);
 export const Flag = define('Flag', flagSchema);
 export const AuditLog = define('AuditLog', auditSchema);
 
@@ -307,6 +341,7 @@ export const ALL_MODELS = [
   Application,
   ProgressLog,
   Certificate,
+  Review,
   Flag,
   AuditLog,
 ];

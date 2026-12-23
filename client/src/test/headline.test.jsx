@@ -7,7 +7,7 @@ describe('PrintedHeadline', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: "Connecting artisans to the world.",
+        name: 'Connecting artisans to the world.',
       }),
     ).toBeInTheDocument();
   });

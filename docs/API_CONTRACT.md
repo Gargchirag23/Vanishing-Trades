@@ -55,7 +55,10 @@ PublicUser  { id, name }                       // never includes email
 ArtisanRef  { id, name, village, district, craftType, verified }
 Artisan     { id, userId, name, craftType, village, district, bio: Localized, yearsOfPractice,
               languages: string[], avatarUrl|null, seed, featured, verified, verifiedAt|null,
-              worksCount, storiesCount, createdAt, updatedAt }
+              worksCount, storiesCount, rating: Rating, createdAt, updatedAt }
+Rating      { average: number (one decimal)|null, count }
+Review      { id, kind: "purchase"|"course", author: PublicUser, authorRole, rating,
+              scores: { technique, effort, reliability }|null, comment, about: Localized|null, createdAt }
 Verification { status: "none"|"pending"|"verified"|"rejected", idType: "pehchan"|"cooperative"|
               "award"|"other"|null, idNumber|null, note|null, reason|null, submittedAt|null,
               decidedAt|null }             // private: the artisan themself and admins only
@@ -73,19 +76,25 @@ Story       { id, artisanId, artisan: ArtisanRef, title, language: "kn"|"hi"|"en
               approvedAt|null, plays, createdAt, updatedAt }
 ArchiveItem = Story without text, transcript, translation, reviewNote
 Enquiry     { id, buyer: PublicUser, artisan: ArtisanRef, craft: { id, title: Localized }|null, subject,
-              message, status: "open"|"answered"|"closed", replies: Reply[], createdAt, updatedAt }
+              message, status: "open"|"answered"|"closed", replies: Reply[], unread, soldAt|null,
+              reviews: { buyer: Review|null, artisan: Review|null }, buyerRating: Rating, createdAt,
+              updatedAt }
 Reply       { id, author: PublicUser, authorRole, message, createdAt }
 Apprenticeship { id, artisanId, artisan: ArtisanRef, title, craftType, description, seats, durationWeeks,
               stipend|null, location, deadline, status: "open"|"closed", applicationsCount, createdAt,
               updatedAt }
-Application { id, apprenticeshipId, apprenticeship: { id, title, craftType, artisanName, durationWeeks },
+Application { id, apprenticeshipId,
+              apprenticeship: { id, title, craftType, artisanId, artisanName, durationWeeks },
               learner: PublicUser, motivation,
               status: "applied"|"shortlisted"|"accepted"|"rejected"|"completed",
-              roadmap: [{ id: "s1".."s5", key, done, doneAt|null }], certificateCode|null, createdAt,
-              updatedAt }
+              roadmap: [{ id: "s1".."s5", key, done, doneAt|null }], certificateCode|null,
+              messagesCount, unread, review: Review|null (by the learner), score: Review|null (by the
+              artisan), learnerScore: Rating (all scores this learner has had), createdAt, updatedAt }
+Chat        { applicationId, canWrite, unread, messages: [{ id, author: PublicUser,
+              authorRole: "learner"|"artisan", message, createdAt }] }
 ProgressEntry { id, applicationId, note, photoUrl|null, createdAt }
 Certificate { code, learnerName, artisanName, craftType, apprenticeshipTitle, durationWeeks, issuedAt }
-Flag        { id, targetType: "story"|"craft"|"artisan", targetId, targetLabel|null, reason,
+Flag        { id, targetType: "story"|"craft"|"artisan"|"review", targetId, targetLabel|null, reason,
               reporter: PublicUser, status: "open"|"resolved", resolution: "dismissed"|"removed"|null,
               resolvedAt|null, createdAt }
 AuditEntry  { id, actor: PublicUser, action, targetType, targetId, details: object, createdAt }
@@ -118,6 +127,9 @@ Districts used by the seed: Ramanagara, Bidar, Bagalkot, Koppal, Mysuru, Chamara
 | craft.priceMin / priceMax       | integer 0..10,000,000 or null; priceMax ≥ priceMin |
 | enquiry.subject                 | 3..120                                             |
 | enquiry.message, reply.message  | 10..1000 / 1..1000                                 |
+| chat message                    | 1..1000                                            |
+| review.rating, score marks      | integer 1..5                                       |
+| review / score comment          | optional ≤600                                      |
 | story.title                     | 3..120                                             |
 | story.language                  | `kn` \| `hi` \| `en`                               |
 | story.text                      | 0..5000                                            |
@@ -289,6 +301,18 @@ to a closed enquiry → 409. → 201 `Enquiry`. 404 non-participants (admin gets
 
 Body `{ status: "open"|"closed" }`. → 200 `Enquiry`. 404 non-participants, 422.
 
+### PATCH /enquiries/:id/sold — the artisan of that enquiry
+
+Body `{ sold: boolean }`. There are no payments in the app, so the artisan records the sale once the piece
+is paid for and handed over. → 200 `Enquiry` (`soldAt`). Undoing after either side has reviewed → 409. 404
+if it is not their enquiry.
+
+### POST /enquiries/:id/review — the buyer or the artisan of that enquiry
+
+Body `{ rating, comment? }`. Only after the sale, once per side (409 otherwise). → 201 `Enquiry`. The
+buyer's review is public on the artisan's page. The artisan's review is shown only to that buyer and to
+artisans they write to (as `buyerRating`). 404 for anyone else.
+
 ## Stories
 
 Lifecycle: `draft → pending → approved | rejected`; `rejected` can be edited and resubmitted (→ `pending`).
@@ -365,6 +389,13 @@ Connect with `auth: { token }` (the same JWT). Every socket joins `user:<id>`.
 - Server → `enquiry:reply` `{ enquiry }` to the thread after a reply is saved through REST.
 - Server → `enquiry:new` `{ enquiryId }` to the other person after a reply, and to the artisan
   after a new enquiry.
+- `application:join`, `application:leave`, `application:typing`: the same for a learner–artisan chat;
+  only that learner and that artisan may join.
+- Server → `application:message` `{ chat }` to the chat after a message is saved through REST, and
+  `application:new` `{ applicationId }` to the other person.
+
+On serverless hosting there are no sockets (`VITE_REALTIME=false`): the client asks again every 8 seconds
+while a chat is open and every 45 seconds for unread marks, only while the page is on screen.
 
 ## Gallery review (gallery-reviewer, admin)
 
@@ -407,7 +438,7 @@ Query: `q` (title, description, location, artisan name), `craftType`, `status` (
 
 Body `{ title, craftType, description, seats, durationWeeks, stipend?, location, deadline }`. → 201. 422.
 
-### GET /apprenticeships/:id — public → 200. 404.
+### GET /apprenticeships/:id — public → 200 `Apprenticeship` + `rating`, `reviews` (by learners who finished it). 404.
 
 ### PUT /apprenticeships/:id — owner. Body as POST (optional) plus `status`. Deadline need not be in the future
 
@@ -425,6 +456,28 @@ Body `{ apprenticeshipId, motivation }`. → 201 `Application` (`applied`, five 
 opening, 409 closed or past deadline (`message`), 409 already applied.
 
 ### GET /applications/mine — learner → 200 `Application[]` newest first.
+
+### GET /applications/inbox — artisan → 200 `Application[]` for all their openings, newest message first.
+
+### GET /applications/:id/messages — that learner or that artisan → 200 `Chat`
+
+Nobody else can read it, admins included (403 other roles, 404 not yours).
+
+### POST /applications/:id/messages — that learner or that artisan
+
+Body `{ message }`. → 201 `Chat`; marks your side read. 409 once the application is `rejected`.
+
+### POST /applications/:id/messages/read — that learner or that artisan → 200 `Chat` (`unread: false`)
+
+### POST /applications/:id/review — learner owner
+
+Body `{ rating, comment? }`. Only when `completed`, once (409). → 201 `Application`. Public on the artisan's
+page and the course page.
+
+### POST /applications/:id/score — artisan owner
+
+Body `{ technique, effort, reliability, comment? }`. Only when `completed`, once (409). → 201 `Application`;
+`score.rating` is the average of the three marks. Shown to that learner and to artisans they apply to.
 
 ### PATCH /applications/:id/status — artisan owner of the opening
 
@@ -493,7 +546,7 @@ first. → 200 paginated `Flag`.
 
 ### POST /admin/flags/:id/resolve — report-reviewer, admin. Body `{ action: "dismiss"|"remove" }`. `remove` deletes the story
 
-or craft, or pauses the artisan's account. Already resolved → 409. Audited `flag.dismiss` / `flag.remove`.
+or craft or review, or pauses the artisan's account. Already resolved → 409. Audited `flag.dismiss` / `flag.remove`.
 → 200 `Flag`.
 
 ### GET /admin/audit — admin. Query `page`, `limit`; newest first. → 200 paginated `AuditEntry`.
@@ -532,6 +585,6 @@ Re-seeds the demo world.
 
 12 artisans (two per craft), 24 works, 13 stories (kn/hi/en; 9 approved, 2 pending, 1 rejected, 1 draft),
 6 apprenticeship openings, 4 enquiries, 5 applications (one completed with certificate `VT-7K3M-9QX2`),
-3 open flags, and demo accounts `demo-<role>@vanishingtrades.test` / `demo1234` for all eight roles. The demo
+2 reviews, 3 open flags, and demo accounts `demo-<role>@vanishingtrades.test` / `demo1234` for all eight roles. The demo
 artisan account owns artisan profile 1 (Kempamma, Channapatna). Seed dates are relative to the moment of
 seeding so the six-month charts always have data.

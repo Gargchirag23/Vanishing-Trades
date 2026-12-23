@@ -1,4 +1,4 @@
-// Impact numbers grouped by SDG, computed from plain records. Used by the mock and the server.
+// Impact numbers grouped by SDG (11.4 primary, then 8), computed from plain records. Used by the mock and the server.
 const countBy = (items, key) => {
   const m = new Map();
   items.forEach((i) => m.set(i[key], (m.get(i[key]) || 0) + 1));
@@ -9,7 +9,7 @@ const countBy = (items, key) => {
 };
 
 /**
- * data: { users, artisans, crafts, stories, enquiries, apprenticeships, applications, certificates }
+ * data: { users, artisans, crafts, stories, enquiries }
  * Each record needs only the fields used below.
  */
 export function impactTotals(data) {
@@ -30,14 +30,6 @@ export function impactTotals(data) {
       languages: new Set(approved.map((s) => s.language)).size,
       minutesRecorded: Math.round((seconds / 60) * 10) / 10,
       plays: approved.reduce((sum, s) => sum + (s.plays || 0), 0),
-    },
-    sdg4: {
-      openings: data.apprenticeships.filter((p) => p.status === 'open').length,
-      applications: data.applications.length,
-      learnersInTraining: new Set(
-        data.applications.filter((a) => a.status === 'accepted').map((a) => a.learnerId),
-      ).size,
-      certificates: data.certificates.length,
     },
   };
 }
@@ -63,15 +55,12 @@ export function impactDashboard(data, now = new Date()) {
   const works = perMonth(months, data.crafts, 'createdAt');
   const sub = perMonth(months, data.stories, 'submittedAt');
   const appr = perMonth(months, data.stories, 'approvedAt');
-  const apps = perMonth(months, data.applications, 'createdAt');
-  const certs = perMonth(months, data.certificates, 'issuedAt');
   return {
     isSample: isSampleWorld(data.users),
     totals: impactTotals(data),
     series: {
       sdg8: months.map((month, i) => ({ month, enquiries: enq[i], works: works[i] })),
       sdg11: months.map((month, i) => ({ month, submitted: sub[i], approved: appr[i] })),
-      sdg4: months.map((month, i) => ({ month, applications: apps[i], certificates: certs[i] })),
     },
     breakdowns: {
       worksByCraft: countBy(data.crafts, 'craftType'),
@@ -79,7 +68,6 @@ export function impactDashboard(data, now = new Date()) {
         data.stories.filter((s) => s.status === 'approved'),
         'language',
       ),
-      applicationsByStatus: countBy(data.applications, 'status'),
     },
   };
 }

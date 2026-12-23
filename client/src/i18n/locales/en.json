@@ -1,7 +1,7 @@
 {
   "nav": {
     "skip": "Skip to content",
-    "homeLabel": "Thread, home",
+    "homeLabel": "VanishingTrades, home",
     "main": "Main",
     "menu": "Menu",
     "close": "Close",
@@ -44,10 +44,6 @@
   },
   "sdg": {
     "stampLabel": "UN Sustainable Development Goal {{goal}}: {{name}}",
-    "g4": {
-      "name": "Quality education",
-      "short": "Learning the trade"
-    },
     "g8": {
       "name": "Decent work and economic growth",
       "short": "A fair living from the craft"
@@ -140,13 +136,16 @@
     "sort": "Sort by",
     "withCount": "{{label}} ({{count}})"
   },
+  "brand": {
+    "tagline": "Connecting artisans to the world"
+  },
   "intro": {
     "skip": "Skip the loom"
   },
   "home": {
     "kicker": "six crafts, one archive",
     "headline": "Connecting artisans to the world.",
-    "lede": "Thread keeps the stories of Karnataka's endangered crafts in the makers' own voices, puts buyers in touch with the makers directly, and finds them apprentices.",
+    "lede": "VanishingTrades keeps the stories of Karnataka's endangered crafts in the makers' own voices, puts buyers in touch with the makers directly, and finds them apprentices.",
     "ctaListen": "Hear a story",
     "ctaGallery": "Browse the gallery",
     "marginNote": "every story is checked by a person before it goes up",
@@ -174,7 +173,7 @@
       "pass": {
         "title": "Pass it on",
         "body": "Artisans post apprenticeships. Learners apply, follow a five-step roadmap, keep a progress log and finish with a certificate anyone can check.",
-        "goal": "Goal 4 is quality education. Some of the best teachers here never went to college.",
+        "goal": "Passing a craft to the next hands is part of target 11.4: a heritage only survives while someone still practises it.",
         "link": "See open apprenticeships"
       }
     },
@@ -235,12 +234,6 @@
     "buyersOnly": "Enquiries come from buyer accounts. Artisans and learners can reach out through the apprenticeship pages.",
     "toName": "To {{name}}",
     "fromName": "From {{name}}",
-    "showThread_one": "Open letter ({{count}} reply)",
-    "showThread_other": "Open letters ({{count}} replies)",
-    "hideThread": "Fold away",
-    "yourReply": "Your reply",
-    "sendReply": "Send reply",
-    "replySent": "Reply sent.",
     "close": "Close this enquiry",
     "reopen": "Reopen",
     "closedToast": "Enquiry closed.",
@@ -352,13 +345,12 @@
   },
   "impact": {
     "title": "Impact, grouped by goal",
-    "lede": "What has happened on Thread so far, counted straight from the database and grouped under the three Global Goals the project works toward.",
+    "lede": "What has happened on VanishingTrades so far, counted straight from the database and grouped under the two Global Goals the project works toward.",
     "note": "small numbers, honestly counted",
     "sampleNote": "Everything counted here is demo data, so these are sample numbers.",
     "why": {
       "sdg8": "Artisans earning from their craft, through direct enquiries.",
-      "sdg11": "Stories kept in the public archive, in the languages they were told in.",
-      "sdg4": "Learners taking up the craft through apprenticeships."
+      "sdg11": "Stories kept in the public archive, in the languages they were told in."
     },
     "f": {
       "artisans": "artisans with profiles",
@@ -368,29 +360,21 @@
       "storiesArchived": "stories archived",
       "languages": "languages heard",
       "minutesRecorded": "minutes recorded",
-      "plays": "times listened",
-      "openings": "openings now",
-      "applications": "applications",
-      "learnersInTraining": "learners in training",
-      "certificates": "certificates issued"
+      "plays": "times listened"
     },
     "series": {
       "enquiries": "Enquiries",
       "works": "Pieces listed",
       "submitted": "Submitted",
-      "approved": "Approved",
-      "applications": "Applications",
-      "certificates": "Certificates"
+      "approved": "Approved"
     },
     "chart": {
       "sdg8": "Enquiries and new pieces, last six months",
-      "sdg11": "Stories submitted and approved, last six months",
-      "sdg4": "Applications and certificates, last six months"
+      "sdg11": "Stories submitted and approved, last six months"
     },
     "breakdown": {
       "worksByCraft": "Pieces by craft",
-      "storiesByLanguage": "Archived stories by language",
-      "applicationsByStatus": "Applications by status"
+      "storiesByLanguage": "Archived stories by language"
     },
     "month": "Month",
     "item": "Item",
@@ -408,7 +392,7 @@
     "notFound": "No certificate has the code {{code}}.",
     "notFoundHint": "Check for a mixed-up 0 and O, or 1 and I. Codes never use those letters.",
     "print": "Print certificate",
-    "certKicker": "Thread apprenticeship",
+    "certKicker": "VanishingTrades apprenticeship",
     "certTitle": "Certificate of craft",
     "certifies": "This is to say that",
     "completed": "completed {{title}}, {{weeks}} weeks of {{craft}}, at the bench and in good faith.",
@@ -425,7 +409,7 @@
     "noAccount": "New here?",
     "makeOne": "Make an account",
     "demoTitle": "Look around as anyone",
-    "demoLede": "This copy of Thread runs on demo data. Pick a role to sign in without typing.",
+    "demoLede": "This copy of VanishingTrades runs on demo data. Pick a role to sign in without typing.",
     "tryAs": "Try as {{role}}",
     "demoPassword": "Every demo account uses the password {{password}}.",
     "registerTitle": "Make an account",
@@ -446,7 +430,7 @@
     "register": "Make my account",
     "haveAccount": "Already have an account?",
     "registerNote": "the wheel turns faster with more hands",
-    "pausedNotice": "Your account has been paused by the Thread team, so you have been signed out. Write to the team if you think this is a mistake."
+    "pausedNotice": "Your account has been paused by the VanishingTrades team, so you have been signed out. Write to the team if you think this is a mistake."
   },
   "notFound": {
     "title": "This craft has vanished.",
@@ -468,12 +452,11 @@
     "colophon": "Printed by hand, in a browser.",
     "colophonSub": "See what the press has printed so far",
     "goalsHead": "working toward",
-    "goal8": "Goal 8: decent work for artisans",
     "goal11": "Goal 11.4: safeguarding cultural heritage",
-    "goal4": "Goal 4: quality education through apprenticeship",
     "fictional": "The crafts are real and need the help.",
     "lampOn": "Light the lamp (dark mode)",
-    "lampOff": "Back to daylight"
+    "lampOff": "Back to daylight",
+    "goal8": "Goal 8: decent work for artisans"
   },
   "demo": {
     "tag": "DEMO",
@@ -505,7 +488,7 @@
     "tab": {
       "stories": "My stories",
       "works": "My pieces",
-      "enquiries": "Enquiries",
+      "enquiries": "Messages",
       "openings": "Apprenticeships",
       "profile": "Profile"
     },
@@ -796,7 +779,8 @@
     "target": {
       "story": "Story",
       "craft": "Piece",
-      "artisan": "Artisan"
+      "artisan": "Artisan",
+      "review": "Review"
     },
     "reportedBy": "Reported by {{name}} on {{date}}",
     "dismiss": "Dismiss",
@@ -955,5 +939,61 @@
     "trailGreedy": "Going to the nearest workshop each time gives {{greedy}} km; improving that route with 2-opt gives {{total}} km.",
     "trailBest": "We also tried all {{orders}} possible orders: this is the shortest route.",
     "trailNotBest": "We also tried all {{orders}} possible orders: the shortest is {{best}} km."
+  },
+  "chat": {
+    "open": "Chat with {{name}}",
+    "close": "Close chat",
+    "log": "Chat with {{name}}",
+    "you": "You",
+    "message": "Message",
+    "send": "Send",
+    "enterHint": "Enter sends. Shift + Enter starts a new line.",
+    "empty": "No messages yet. Say hello.",
+    "closed": "This enquiry is closed. Reopen it to write again.",
+    "declined": "This application was declined, so the chat is closed.",
+    "learnersTitle": "Learners",
+    "learnersEmpty": "Learners who apply to your apprenticeships can chat with you here.",
+    "afterApply": "You can chat with the artisan from your learning page."
+  },
+  "feedback": {
+    "title": "Reviews",
+    "none": "No reviews yet.",
+    "outOf": "{{n}} out of 5",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "asBuyer": "As a buyer:",
+    "rate": "Your rating",
+    "comment": "A few words",
+    "send": "Send review",
+    "sent": "Thank you. Your review is saved.",
+    "yours": "Your review",
+    "from": "Review from {{name}}",
+    "aboutArtisan": "How was buying from {{name}}?",
+    "aboutBuyer": "How was {{name}} as a buyer?",
+    "aboutCourse": "How was learning with {{name}}?",
+    "publicNote": "Your name and review will show on the artisan's public page. It cannot be changed later.",
+    "buyerNote": "{{name}} and the artisans they write to can see this. It cannot be changed later.",
+    "course": "Apprenticeship: {{title}}",
+    "bought": "Bought: {{title}}"
+  },
+  "score": {
+    "title": "How did {{name}} do?",
+    "note": "{{name}} will see this score, and so will artisans they apply to. It cannot be changed later.",
+    "technique": "Technique",
+    "effort": "Effort",
+    "reliability": "Reliability",
+    "send": "Save score",
+    "sent": "Score saved.",
+    "from": "Your score from {{name}}",
+    "yours": "Your score for {{name}}",
+    "past": "Past scores:"
+  },
+  "sale": {
+    "hint": "Once the piece is paid for and handed over, mark it as sold. Then you and the buyer can review each other.",
+    "mark": "Mark as sold",
+    "soldOn": "Sold on {{date}}",
+    "undo": "Not sold after all",
+    "soldToast": "Marked as sold. You can both leave a review now.",
+    "undoneToast": "No longer marked as sold."
   }
 }

@@ -69,6 +69,8 @@ r.get('/enquiries/:id', auth(), enquiriesC.getOne);
 r.post('/enquiries/:id/replies', auth(), v(schemas.reply), enquiriesC.reply);
 r.post('/enquiries/:id/read', auth(), enquiriesC.read);
 r.patch('/enquiries/:id/status', auth(), v(schemas.enquiryStatus), enquiriesC.setStatus);
+r.patch('/enquiries/:id/sold', auth('artisan'), v(schemas.sold), enquiriesC.setSold);
+r.post('/enquiries/:id/review', auth('buyer', 'artisan'), v(schemas.review), enquiriesC.review);
 
 // Stories
 r.get('/stories/mine', auth('artisan'), storiesC.mine);
@@ -142,6 +144,17 @@ r.get('/apprenticeships/:id/applications', auth('artisan', 'admin'), apprentices
 // Applications
 r.post('/applications', auth('learner'), v(schemas.application), applicationsC.apply);
 r.get('/applications/mine', auth('learner'), applicationsC.mine);
+r.get('/applications/inbox', auth('artisan'), applicationsC.inbox);
+r.get('/applications/:id/messages', auth('learner', 'artisan'), applicationsC.messages);
+r.post(
+  '/applications/:id/messages',
+  auth('learner', 'artisan'),
+  v(schemas.message),
+  applicationsC.send,
+);
+r.post('/applications/:id/messages/read', auth('learner', 'artisan'), applicationsC.read);
+r.post('/applications/:id/review', auth('learner'), v(schemas.review), applicationsC.review);
+r.post('/applications/:id/score', auth('artisan'), v(schemas.score), applicationsC.score);
 r.patch(
   '/applications/:id/status',
   auth('artisan'),

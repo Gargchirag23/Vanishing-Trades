@@ -2,8 +2,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import s from './SdgStamp.module.css';
 
-const COLOURS = { 4: '#C5192D', 8: '#A21942', 11: '#FD9D24' };
-const TEXT = { 4: '#F3EAD8', 8: '#F3EAD8', 11: '#1E1B18' };
+const COLOURS = { 8: '#A21942', 11: '#FD9D24' };
+const TEXT = { 8: '#F3EAD8', 11: '#1E1B18' };
 
 /**
  * Round, rough-edged SDG badge in the official goal colour. Text only, no official logos.

@@ -18,13 +18,6 @@ const BreakdownChart = lazy(() =>
 
 const GROUPS = [
   {
-    goal: 8,
-    key: 'sdg8',
-    fields: ['artisans', 'works', 'enquiries', 'enquiriesAnswered'],
-    series: ['enquiries', 'works'],
-    breakdown: 'worksByCraft',
-  },
-  {
     goal: 11,
     key: 'sdg11',
     fields: ['storiesArchived', 'languages', 'minutesRecorded', 'plays'],
@@ -32,11 +25,11 @@ const GROUPS = [
     breakdown: 'storiesByLanguage',
   },
   {
-    goal: 4,
-    key: 'sdg4',
-    fields: ['openings', 'applications', 'learnersInTraining', 'certificates'],
-    series: ['applications', 'certificates'],
-    breakdown: 'applicationsByStatus',
+    goal: 8,
+    key: 'sdg8',
+    fields: ['artisans', 'works', 'enquiries', 'enquiriesAnswered'],
+    series: ['enquiries', 'works'],
+    breakdown: 'worksByCraft',
   },
 ];
 
@@ -44,11 +37,7 @@ export default function ImpactTab() {
   const { t, i18n } = useTranslation();
   const state = useAsync(() => impact.dashboard(), []);
   const labelFor = (breakdown) => (key) =>
-    breakdown === 'worksByCraft'
-      ? t(`craft.${key}`)
-      : breakdown === 'storiesByLanguage'
-        ? t(`lang.name.${key}`)
-        : t(`status.${key}`);
+    breakdown === 'worksByCraft' ? t(`craft.${key}`) : t(`lang.name.${key}`);
   return (
     <AsyncView state={state} isEmpty={() => false}>
       {(d) => (

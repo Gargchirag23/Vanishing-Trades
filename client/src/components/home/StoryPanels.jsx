@@ -8,7 +8,7 @@ import s from './StoryPanels.module.css';
 const PANELS = [
   { key: 'record', goal: 11, Art: PottersWheel, to: '/archive' },
   { key: 'keep', goal: 8, Art: Chisel, to: '/gallery' },
-  { key: 'pass', goal: 4, Art: Loom, to: '/apprenticeships' },
+  { key: 'pass', goal: 11, Art: Loom, to: '/apprenticeships' },
 ];
 
 /**

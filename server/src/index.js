@@ -15,5 +15,7 @@ if (config.demoMode && (await User.estimatedDocumentCount()) === 0) {
 const server = http.createServer(createApp());
 attachRealtime(server);
 server.listen(config.port, () => {
-  console.log(`Thread API listening on http://localhost:${config.port}/api (${config.env})`);
+  console.log(
+    `VanishingTrades API listening on http://localhost:${config.port}/api (${config.env})`,
+  );
 });

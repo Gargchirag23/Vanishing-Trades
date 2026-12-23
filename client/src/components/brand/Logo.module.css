@@ -1,0 +1,48 @@
+/* One colour for the whole logo: it follows the surrounding text colour. Everything is sized in
+   em, so a parent can scale the logo by setting --logo-size. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: var(--logo-size, 1rem);
+  color: var(--indigo);
+}
+:global([data-theme='lamp']) .logo {
+  color: var(--text);
+}
+.mark {
+  width: 2.9em;
+  height: 2.9em;
+  flex: none;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.word {
+  font-family: var(--font-display);
+  font-size: 1.65em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+}
+.tagline {
+  margin-top: 0.5em;
+  font-family: var(--font-body);
+  font-size: 0.64em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .logo {
+    font-size: calc(var(--logo-size, 1rem) * 0.85);
+  }
+  .tagline {
+    letter-spacing: 0.06em;
+  }
+}

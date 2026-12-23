@@ -1,4 +1,4 @@
-# Deploying Thread (free tiers only)
+# Deploying VanishingTrades (free tiers only)
 
 Three pieces: **MongoDB Atlas M0** (database), **Render** free web service (API, from
 `render.yaml`), **Vercel** (client). About 30 minutes the first time.
@@ -76,7 +76,7 @@ visitor then gets the in-browser mock with the demo world saved in their own bro
 ## 4. After deploying, check by hand
 
 - `/` loads, the loom intro plays once per tab, the six crafts fill with colour as you scroll.
-- `/login` → _Try as admin_ → `/admin` shows the three SDG groups with charts.
+- `/login` → _Try as admin_ → `/admin` shows the two SDG groups with charts.
 - Record a short story in Chrome and in Safari on a phone (microphone permission prompts work only
   over HTTPS, which Vercel provides).
 - An uploaded photo still shows after the API restarts (only true with Cloudinary configured).

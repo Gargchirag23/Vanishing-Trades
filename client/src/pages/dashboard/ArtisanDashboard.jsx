@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { artisans } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { useUnreadEnquiries } from '../../hooks/useUnreadEnquiries.js';
+import { useUnreadMessages } from '../../hooks/useUnreadMessages.js';
 import DashShell from '../../components/dash/DashShell.jsx';
 import SdgStamp from '../../components/ui/SdgStamp.jsx';
 import ProfileTab from './artisan/ProfileTab.jsx';
 import WorksTab from './artisan/WorksTab.jsx';
 import StoriesTab from './artisan/StoriesTab.jsx';
 import InboxTab from './artisan/InboxTab.jsx';
+import LearnerInbox from './artisan/LearnerInbox.jsx';
 import OpeningsTab from './artisan/OpeningsTab.jsx';
 
 const TABS = ['stories', 'works', 'enquiries', 'openings', 'profile'];
@@ -19,7 +20,7 @@ export default function ArtisanDashboard() {
   const { t } = useTranslation();
   usePageTitle(t('dash.artisanTitle'));
   const me = useAsync(() => artisans.mine(), []);
-  const unread = useUnreadEnquiries();
+  const unread = useUnreadMessages({ withLearners: true });
   if (!TABS.includes(tab)) return <Navigate to="/dashboard/artisan" replace />;
   const craftType = me.data?.craftType;
   return (
@@ -38,7 +39,12 @@ export default function ArtisanDashboard() {
     >
       {tab === 'stories' && <StoriesTab />}
       {tab === 'works' && <WorksTab craftType={craftType} />}
-      {tab === 'enquiries' && <InboxTab />}
+      {tab === 'enquiries' && (
+        <>
+          <InboxTab />
+          <LearnerInbox />
+        </>
+      )}
       {tab === 'openings' && <OpeningsTab craftType={craftType} />}
       {tab === 'profile' && <ProfileTab />}
     </DashShell>
