@@ -50,7 +50,7 @@
 }
 .meta {
   margin: 0 0 var(--s2);
-  color: var(--ink-soft);
+  color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 .price {
@@ -87,7 +87,7 @@
 }
 .foot {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--text-muted);
   font-size: var(--fs-sm);
   font-weight: 600;
 }
@@ -110,7 +110,7 @@
   box-shadow: 5px 5px 0 var(--ink);
   padding: var(--s3);
   gap: var(--s3);
-  color: var(--ink);
+  color: var(--text);
 }
 .reels {
   display: flex;
@@ -147,7 +147,7 @@
   font-variant-caps: all-small-caps;
   letter-spacing: 0.1em;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--text-muted);
 }
 .facts dd {
   margin: 0;
@@ -167,7 +167,7 @@
   font-weight: var(--hand-weight, 600);
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--madder-deep);
+  color: var(--danger);
   line-height: 1;
 }
 .duration {

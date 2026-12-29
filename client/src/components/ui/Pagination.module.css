@@ -19,7 +19,7 @@
   padding: 0 0.8rem;
   border: 2px solid var(--ink);
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
   box-shadow: 2px 2px 0 var(--ink);
@@ -31,7 +31,7 @@
 }
 .num[aria-current='page'] {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
   transform: rotate(-3deg);
 }
 .gap {

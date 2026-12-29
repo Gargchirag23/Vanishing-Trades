@@ -19,7 +19,7 @@
   padding: 0 1rem;
   border: 2px solid var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
   font-weight: 700;
   cursor: pointer;
 }
@@ -60,7 +60,7 @@
   font-weight: var(--hand-weight, 600);
   font-size: 1.2rem;
   font-weight: 600;
-  color: var(--madder-deep);
+  color: var(--danger);
 }
 :global([data-theme='lamp']) .count {
   color: var(--turmeric);
@@ -70,7 +70,7 @@
   padding: 0 0.8rem;
   border: 2px solid var(--ink);
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
 }
@@ -150,7 +150,7 @@
 .optionOn,
 .option:hover {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 .kind {
   font-size: 0.85rem;

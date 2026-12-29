@@ -30,7 +30,7 @@
   padding: 0 0.9rem;
   border: 0;
   background: var(--paper);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
 }
@@ -39,7 +39,7 @@
 }
 .switch button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 .decide {
   display: grid;

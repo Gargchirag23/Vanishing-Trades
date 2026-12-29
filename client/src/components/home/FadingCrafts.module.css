@@ -82,7 +82,7 @@
   font-weight: var(--hand-weight, 600);
   font-size: 1.45rem;
   line-height: 1.1;
-  color: var(--madder-deep);
+  color: var(--danger);
 }
 :global([data-theme='lamp']) .count {
   color: var(--turmeric);

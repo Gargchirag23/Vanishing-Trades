@@ -35,7 +35,7 @@
   padding: 0 0.9rem;
   border: 2.5px solid var(--ink);
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 800;
   font-size: 1.05rem;
   box-shadow: 3px 3px 0 var(--ink);
@@ -53,7 +53,7 @@
 }
 .big[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 .scrub {
   display: grid;
@@ -64,7 +64,7 @@
 .time {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--text);
 }
 .range {
   width: 100%;
@@ -75,16 +75,16 @@
 .keys {
   margin: var(--s2) 0 0;
   font-size: var(--fs-sm);
-  color: var(--ink-soft);
+  color: var(--text-muted);
 }
 .note {
   margin: var(--s3) 0 0;
   font-size: var(--fs-sm);
-  color: var(--ink-soft);
+  color: var(--text-muted);
 }
 .problem {
   margin: var(--s3) 0 0;
-  color: var(--madder-deep);
+  color: var(--danger);
   font-weight: 700;
 }
 .transcript {
@@ -112,7 +112,7 @@
   padding: 0 0.8rem;
   border: 0;
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
 }

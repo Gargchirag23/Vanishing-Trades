@@ -32,7 +32,7 @@
   font-style: var(--hand-style, normal);
   font-weight: var(--hand-weight, 600);
   font-size: 1.6rem;
-  color: var(--madder-deep);
+  color: var(--danger);
   margin: 0 0 var(--s2);
   transform: rotate(-2deg);
   transform-origin: left;
@@ -85,7 +85,7 @@
   font-style: var(--hand-style, normal);
   font-weight: var(--hand-weight, 600);
   font-size: 1.4rem;
-  color: var(--madder-deep);
+  color: var(--danger);
   transform: rotate(1.5deg);
   margin: 0;
 }

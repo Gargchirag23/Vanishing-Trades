@@ -12,7 +12,7 @@
   white-space: nowrap;
 }
 .plain {
-  color: var(--ink-soft);
+  color: var(--text-muted);
 }
 .indigo {
   color: var(--indigo);
@@ -21,7 +21,7 @@
   color: var(--leaf);
 }
 .madder {
-  color: var(--madder-deep);
+  color: var(--danger);
 }
 .turmeric {
   color: var(--ink);
@@ -38,7 +38,7 @@
   display: inline-block;
   padding: 0 0.45rem;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
   font-weight: 800;
   font-size: 0.82rem;
   letter-spacing: 0.14em;
@@ -65,7 +65,7 @@
   padding: 0.05rem 0.55rem 0.1rem 0.4rem;
   border: 2px solid currentColor;
   border-radius: 999px;
-  color: var(--leaf-deep);
+  color: var(--success);
   background: rgba(79, 107, 58, 0.1);
   font-variant-caps: all-small-caps;
   letter-spacing: 0.08em;

@@ -132,7 +132,7 @@ table {
   top: -100px;
   z-index: 2000;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
   padding: var(--s3) var(--s4);
   font-weight: 700;
   min-height: 44px;
@@ -168,7 +168,7 @@ table {
   font-weight: var(--hand-weight, 600);
   font-size: 1.45rem;
   line-height: 1.15;
-  color: var(--madder-deep);
+  color: var(--danger);
 }
 .muted {
   color: var(--text-muted);
@@ -265,7 +265,7 @@ input[type='file']::file-selector-button {
   padding: 0 0.9rem;
   border: 2px solid var(--ink);
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   font: inherit;
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--ink);

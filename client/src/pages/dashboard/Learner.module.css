@@ -83,7 +83,7 @@
   font-style: var(--hand-style, normal);
   font-weight: var(--hand-weight, 600);
   font-size: 1.3rem;
-  color: var(--madder-deep);
+  color: var(--danger);
 }
 :global([data-theme='lamp']) .logDate {
   color: var(--turmeric);

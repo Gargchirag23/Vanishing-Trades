@@ -62,7 +62,7 @@
 }
 .ghost {
   --face: var(--paper-light);
-  --fg: var(--ink);
+  --fg: var(--field-text);
 }
 .ghost::after {
   background-image: radial-gradient(rgba(30, 27, 24, 0.06) 0.8px, transparent 1.3px);

@@ -43,7 +43,7 @@
 }
 .tabs a.on {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 :global([data-theme='lamp']) .tabs a.on {
   background: var(--turmeric);

@@ -13,7 +13,7 @@
   position: relative;
   height: 100%;
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   padding: var(--s5) var(--s5) var(--s4);
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
@@ -43,6 +43,9 @@
 }
 .kraft {
   background: #ecdfc4;
+}
+:global([data-theme='lamp']) .kraft {
+  background: #283a63;
 }
 .tape {
   position: absolute;

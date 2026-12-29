@@ -24,7 +24,7 @@
   max-width: min(28rem, 100%);
   padding: 0.6rem 0.6rem 0.6rem 1rem;
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--text);
   border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
   font-weight: 500;

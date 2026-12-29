@@ -29,6 +29,8 @@
   --danger: var(--madder-deep);
   --success: var(--leaf-deep);
   --focus: var(--indigo);
+  --on-ink: #f3ead8; /* text on ink stays light in both modes */
+  --field-text: var(--ink); /* form fields, also inside the indigo enquiry panel */
 
   /* type */
   --font-display:
@@ -88,4 +90,5 @@
   --focus: #e0a526;
   --danger: #f08a73;
   --success: #a9c98c;
+  --field-text: #f3ead8;
 }

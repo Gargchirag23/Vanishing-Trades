@@ -35,7 +35,7 @@
   font-style: var(--hand-style, normal);
   font-weight: var(--hand-weight, 600);
   font-size: 1.5rem;
-  color: var(--madder-deep);
+  color: var(--danger);
   margin: 0 0 var(--s4);
 }
 :global([data-theme='lamp']) .place {
@@ -99,7 +99,7 @@
   --focus: #e0a526;
 }
 .enquiry :global(.field-input) {
-  color: var(--ink);
+  color: var(--field-text);
 }
 .enquiry h2 {
   font-size: var(--fs-lg);
@@ -112,7 +112,7 @@
 }
 .sent {
   background: var(--paper-light);
-  color: var(--ink);
+  color: var(--field-text);
   padding: var(--s4);
   border: 2px dashed var(--ink);
   transform: rotate(-1deg);
