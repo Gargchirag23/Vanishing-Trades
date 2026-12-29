@@ -74,7 +74,7 @@ Demo accounts (mock and seeded database): `demo-<role>@vanishingtrades.test` / `
 ## Tests
 
 ```bash
-cd client && npm test       # 108 tests: components, chat and reviews, URL filters, player keys, jest-axe
+cd client && npm test       # 110 tests: components, chat and reviews, URL filters, player keys, dark-mode colours, jest-axe
 cd server && npm test       # 48 tests: contract parity (mock vs server), live chat, security, uploads, AI, seed
 ```
 
